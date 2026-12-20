@@ -131,6 +131,9 @@ jobs:
           frehm play "$TMPW/demo/project.json" --start 0 --end 15 --unpaced --scale 0.5 | jq -e '.ok'
           frehm cache status --cache-dir "$TMPW/demo/cache" | jq -e '.ok'
 
+      - name: Verify one-line source install, offline reinstall, demo and safe removal
+        run: bash tests/integration/test_source_install.sh
+
   docker-source-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15

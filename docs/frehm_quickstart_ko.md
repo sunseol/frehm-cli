@@ -2,7 +2,38 @@
 
 [English Quickstart](frehm_quickstart_en.md) · [README](../README.md) · [프로젝트 JSON 규격](frehm_project_format.md)
 
-**소스에서 시작하려면 경로 2로 이동하세요.** 로컬 빌드와 Docker 실행법을 안내합니다. 경로 1은 Mac용 배포 파일을 모두 받은 경우에 사용하세요.
+<a id="install"></a>
+
+## 한 줄로 설치하고 첫 영상 만들기
+
+Mac은 Homebrew와 Xcode 명령줄 도구, Ubuntu·Debian은 `apt`가 필요합니다. Bash 또는 Zsh에서 `curl`을 사용할 수 있어야 합니다. 저장소를 복제할 필요는 없습니다.
+
+```sh
+(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
+```
+
+[설치 스크립트](../install.sh)는 선택한 소스 커밋의 압축 파일을 SHA-256으로 확인한 뒤 로컬에서 빌드합니다. 처음 설치할 때는 몇 분이 걸릴 수 있습니다.
+
+- `--setup`은 필요한 Rust 1.85 이상, C 컴파일러, FFmpeg 개발 도구를 준비합니다. Linux에서는 `sudo` 인증이 필요할 수 있습니다. 배포판의 Rust가 오래된 경우 패키지로 제공되는 `rustup`을 사용합니다.
+- 실행 파일은 `~/.local/frehm/bin/frehm`에 설치됩니다. 명령 마지막의 `export`로 지금 열린 터미널에서도 바로 실행할 수 있습니다. 다음 터미널을 위해 Bash 또는 Zsh 설정에 PATH를 한 번 추가합니다. 설정 파일이 심볼릭 링크라면 안내된 PATH를 직접 추가하세요.
+- 패키지와 셸 설정을 직접 관리하려면 도구를 미리 설치하고 위 명령에서 `--setup`을 `--install`로 바꾸세요.
+
+```sh
+frehm --version
+frehm demo --fast --output-dir ./frehm_demo
+```
+
+`frehm_demo/demo_final.mp4`를 확인하세요. 아래 1.2의 자막 조회부터 이어서 편집할 수 있습니다. 데모를 다시 만들 때는 새 폴더를 지정하세요.
+
+### 업데이트와 제거
+
+설치 명령을 다시 실행하면 설치기에 지정된 버전으로 업데이트합니다. 같은 버전의 파일이 온전하면 다시 빌드하지 않습니다. 아래 명령은 설치기가 관리하는 파일을 제거하며 사용자 프로젝트, 백업, 시스템 패키지는 유지합니다.
+
+```sh
+(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --uninstall)
+```
+
+제거 후 셸 설정에 남은 `# Frehm CLI` 줄은 비활성 상태가 되며 직접 지워도 됩니다. 아래 경로 1은 별도의 Mac 배포 파일이 있는 경우에만 사용하세요. 경로 2에서는 설치 없이 소스나 Docker로 실행할 수 있습니다.
 
 [사용 범위](license_ko.md) · 제작물의 수익화·판매·유료 납품은 자유입니다. 소프트웨어 자체를 상업적으로 제공할 때는 별도 허락을 받으세요.
 

@@ -23,3 +23,9 @@ git diff --check
 ```
 
 Describe the behavior change, what you verified and any untested platforms. Leave out source footage, local caches, signed packages and credentials. CI runs the Python and Rust checks and exercises the Docker build. Maintainers handle release preparation separately.
+
+## Updating the one-line installer
+
+After the intended product commit passes all checks on public `main`, update `revision` in the root [install.sh](install.sh) and set `archive_sha` to the SHA-256 of its `https://codeload.github.com/sunseol/frehm-cli/tar.gz/<commit>` archive. Verify the extracted files against that commit before changing the hash. A mismatch stops installation. Keep the source pin independent of documentation-only changes.
+
+Run `bash tests/integration/test_source_install.sh` from the checkout. The test needs network access and an existing build toolchain. It exercises an isolated home and verifies a second install offline. The separate `packaging/beta/install.sh` manages ownership checks, backups and removal.
