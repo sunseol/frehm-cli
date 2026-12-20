@@ -20,6 +20,9 @@ echo 'export KEEP_ME=yes' > "$profile"
 # A corrupt archive must stop before installation or changes to the shell profile.
 cat > mock/curl <<'EOF'
 #!/bin/sh
+case "$*" in
+    *codeload.github.com*) if [ -n "${REAL_CURL:-}" ]; then exec "$REAL_CURL" "$@"; fi ;;
+esac
 while [ "$#" -gt 0 ]; do
     if [ "$1" = -o ]; then echo corrupt > "$2"; exit 0; fi
     shift
@@ -27,13 +30,38 @@ done
 exit 1
 EOF
 chmod +x mock/curl
+unset REAL_CURL
 if PATH="$work/mock:$PATH" sh "$installer" --setup > bad.log 2>&1; then exit 1; fi
 grep -q 'SHA-256 mismatch' bad.log
 [[ ! -e $HOME/.local/frehm && $(cat "$profile") == 'export KEEP_ME=yes' ]]
 
 # Exercise the piped script, our actual pinned source and a new login's PATH.
-sh -s -- --setup < "$installer"
 prefix="$HOME/.local/frehm"
+prebuilt=no
+case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) if [[ $(sw_vers -productVersion | cut -d. -f1) -ge 12 ]]; then prebuilt=yes; fi ;;
+    Linux-x86_64|Linux-aarch64) if getconf GNU_LIBC_VERSION >/dev/null 2>&1; then prebuilt=yes; fi ;;
+esac
+if [[ $prebuilt == yes ]]; then
+    # Accept the pinned source but reject a corrupt native package before setup.
+    if REAL_CURL=$(command -v curl) PATH="$work/mock:$PATH" sh "$installer" --setup > bad-core.log 2>&1; then exit 1; fi
+    grep -q 'SHA-256 mismatch.*frehm-core-' bad-core.log
+    [[ ! -e $prefix && $(cat "$profile") == 'export KEEP_ME=yes' ]]
+
+    mkdir no-rust
+    cat > no-rust/cargo <<'EOF'
+#!/bin/sh
+touch "$HOME/rust-was-called"
+exit 99
+EOF
+    cp no-rust/cargo no-rust/rustc
+    chmod +x no-rust/*
+    PATH="$work/no-rust:$PATH" sh -s -- --setup < "$installer"
+    [[ ! -e $HOME/rust-was-called ]]
+    grep -q '"core_sha256":' "$prefix/INSTALL_MANIFEST.json"
+else
+    sh -s -- --setup < "$installer"
+fi
 export PATH="$prefix/bin:$PATH"
 [[ $(command -v frehm) == "$prefix/bin/frehm" ]]
 frehm --version
