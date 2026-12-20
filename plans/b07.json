@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "scenario_kind": "b07",
+  "id": "B07",
+  "layer": "L1",
+  "base_plan_path": "plans/b04.json",
+  "project_id": "veb-synthetic-b07-subtitle-1char-edit",
+  "seed": 20261270,
+  "ops": [
+    {
+      "op": "subtitle_single_char_edit",
+      "target_event_id": "SUB_001",
+      "original_text": "가격 10,000원",
+      "edited_text": "가격 20,000원",
+      "segment_frames": 60
+    }
+  ],
+  "expect": {
+    "changed_region_min_luma_delta": 30.0,
+    "preserved_region_max_luma_delta": 2.5,
+    "stale_cache_match_max_luma_delta": 5.0
+  },
+  "timeout_s": 240,
+  "required": true
+}

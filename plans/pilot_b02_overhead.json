@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "plan_type": "paired",
+  "id": "PILOT-B02-OVERHEAD",
+  "comparison_question": "Measure B02 instrumentation overhead between FFmpeg bare (baseline) and FFmpeg profiled (candidate) runs on identical synthetic input.",
+  "scenario_plan": "plans/b02.json",
+  "baseline": {
+    "label": "ffmpeg-bare",
+    "engine": "ffmpeg",
+    "instrumentation_mode": "bare",
+    "cache_mode": "warm"
+  },
+  "candidate": {
+    "label": "ffmpeg-profiled",
+    "engine": "ffmpeg",
+    "instrumentation_mode": "profiled",
+    "cache_mode": "warm"
+  },
+  "warmup_runs_per_candidate": 3,
+  "pairs": 10,
+  "order_seed": 20261217,
+  "primary_metric": "export_ns",
+  "delta": 5000000,
+  "delta_unit": "ns",
+  "ci_level": 0.95,
+  "bootstrap_iterations": 2000,
+  "bootstrap_seed": 42,
+  "analysis_purpose": "single_project_repeatability_pilot",
+  "target_population": "Single synthetic B02 64x64 30fps FFV1 gray clip on local benchmark host (instrumentation overhead pilot; NOT a cross-engine product comparison).",
+  "project_independence_basis": "Single synthetic source fixture SHA-256 (1 independent source; repeatability only).",
+  "sample_size_rationale": "10 AB/BA pairs on 1 synthetic fixture to quantify local bare vs profiled measurement overhead before multi-project studies.",
+  "min_valid_pairs": 10,
+  "min_independent_projects": 5,
+  "max_missing_pair_ratio": 0.0,
+  "required_pass_rate": 1.0,
+  "generalization_scope": "single_synthetic_project_repeatability_only",
+  "independence_verified": false,
+  "representativeness_verified": false,
+  "unmeasured_questions": [
+    "current-cli vs ffmpeg comparison is deferred until the current-cli repository path is connected.",
+    "Single synthetic B02 project measures within-machine repeatability only; multi-project generalization requires >= 2 distinct source projects.",
+    "GPU power and macOS per-process disk I/O counters are not collected in the T07 baseline."
+  ]
+}

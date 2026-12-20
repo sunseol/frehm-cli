@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/b10_plan.schema.json",
+  "title": "VEB B10 Repeat & Long-Run Stability Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_kind",
+    "id",
+    "layer",
+    "fixture_id",
+    "project_id",
+    "seed",
+    "ops",
+    "output",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "scenario_kind": { "type": "string", "const": "b10" },
+    "id": { "type": "string", "minLength": 1 },
+    "layer": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+    "fixture_id": { "type": "string", "minLength": 1 },
+    "project_id": { "type": "string", "minLength": 1 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op",
+          "same_input_repeats",
+          "diverse_project_repeats",
+          "frames_per_job",
+          "width",
+          "height",
+          "max_total_duration_s",
+          "max_per_iter_rss_mb"
+        ],
+        "properties": {
+          "op": { "type": "string", "const": "stability_repeat_suite" },
+          "same_input_repeats": { "type": "integer", "minimum": 4, "maximum": 200 },
+          "diverse_project_repeats": { "type": "integer", "minimum": 4, "maximum": 200 },
+          "frames_per_job": { "type": "integer", "minimum": 15, "maximum": 300 },
+          "width": { "type": "integer", "minimum": 160, "maximum": 1920 },
+          "height": { "type": "integer", "minimum": 120, "maximum": 1080 },
+          "max_total_duration_s": { "type": "number", "minimum": 10.0, "maximum": 3600.0 },
+          "max_per_iter_rss_mb": { "type": "number", "minimum": 64.0, "maximum": 8192.0 }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["container", "codec", "pixel_format", "audio"],
+      "properties": {
+        "container": { "type": "string", "const": "mp4" },
+        "codec": { "type": "string", "const": "h264" },
+        "pixel_format": { "type": "string", "const": "yuv420p" },
+        "audio": { "type": "boolean", "const": false }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_failure_rate",
+        "max_rss_slope_mb_per_iter",
+        "require_same_input_determinism"
+      ],
+      "properties": {
+        "max_failure_rate": { "type": "number", "minimum": 0.0, "maximum": 0.5 },
+        "max_rss_slope_mb_per_iter": { "type": "number", "minimum": 0.5, "maximum": 100.0 },
+        "require_same_input_determinism": { "type": "boolean" }
+      }
+    },
+    "timeout_s": { "type": "integer", "minimum": 30, "maximum": 3600 },
+    "required": { "type": "boolean" }
+  }
+}

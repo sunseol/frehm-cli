@@ -1,0 +1,19 @@
+# Only send build inputs. Do not opt whole directories back in.
+**
+!Dockerfile
+!docker/oss_compare/Dockerfile
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!scripts/source_preview.sh
+!examples/edit_my_video.sh
+!rust/Cargo.toml
+!rust/Cargo.lock
+!rust/crates/frehm-cli/Cargo.toml
+!rust/crates/frehm-cli/src/*.rs
+!rust/crates/frehm-core/Cargo.toml
+!rust/crates/frehm-core/build.rs
+!rust/crates/frehm-core/src/*.rs
+!rust/crates/frehm-core/src/libav_shim.c
+!rust/crates/frehm-core/assets/frehm_hangul_sans_v1.json
+!rust/crates/frehm-core/assets/frehm_metal.metal
+!rust/crates/frehm-core/assets/web_player.html

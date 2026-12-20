@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/scenario_plan.schema.json",
+  "title": "VEB Scenario Plan Schema v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "layer",
+    "fixture_id",
+    "input",
+    "ops",
+    "output",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]{1,63}$"
+    },
+    "layer": {
+      "type": "string",
+      "enum": ["L0", "L1", "L2", "L3", "L4", "L5"]
+    },
+    "fixture_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps", "frames"],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "fps": {
+          "$ref": "#/$defs/positiveRational"
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "timing_mode": {
+          "type": "string",
+          "enum": ["cfr", "vfr"]
+        },
+        "vfr_pts_ticks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "vfr_time_base": {
+          "$ref": "#/$defs/positiveRational"
+        },
+        "source_end_pts_ticks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "last_frame_duration_ticks": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "start", "end_exclusive"],
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": ["trim"]
+          },
+          "start": {
+            "type": "integer"
+          },
+          "end_exclusive": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["container", "codec", "pixel_format", "audio"],
+      "properties": {
+        "container": {
+          "type": "string",
+          "enum": ["matroska"]
+        },
+        "codec": {
+          "type": "string",
+          "enum": ["ffv1"]
+        },
+        "pixel_format": {
+          "type": "string",
+          "enum": ["gray"]
+        },
+        "audio": {
+          "type": "boolean"
+        },
+        "video_stream_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "allow_attached_pic": {
+          "type": "boolean"
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "first_id",
+        "last_id",
+        "count",
+        "pts_origin",
+        "pts_time_base",
+        "pts_rounding",
+        "pts_tolerance_ticks",
+        "pixel_error"
+      ],
+      "properties": {
+        "first_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pts_origin": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pts_time_base": {
+          "$ref": "#/$defs/positiveRational"
+        },
+        "pts_rounding": {
+          "type": "string",
+          "enum": ["half_away_from_zero", "half_even", "floor", "ceil", "trunc"]
+        },
+        "pts_tolerance_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_time_tolerance_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pixel_error": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "timeout_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "required": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "positiveRational": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ],
+      "items": false
+    }
+  }
+}

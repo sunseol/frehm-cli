@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/b07_plan.schema.json",
+  "title": "VEB B07 Single-Character Subtitle Edit & Cache Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_kind",
+    "id",
+    "layer",
+    "base_plan_path",
+    "project_id",
+    "seed",
+    "ops",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "scenario_kind": { "type": "string", "const": "b07" },
+    "id": { "type": "string", "minLength": 1 },
+    "layer": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+    "base_plan_path": { "type": "string", "minLength": 1 },
+    "project_id": { "type": "string", "minLength": 1 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op",
+          "target_event_id",
+          "original_text",
+          "edited_text",
+          "segment_frames"
+        ],
+        "properties": {
+          "op": { "type": "string", "const": "subtitle_single_char_edit" },
+          "target_event_id": { "type": "string", "minLength": 1 },
+          "original_text": { "type": "string", "minLength": 1 },
+          "edited_text": { "type": "string", "minLength": 1 },
+          "segment_frames": { "type": "integer", "minimum": 15, "maximum": 300 }
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changed_region_min_luma_delta",
+        "preserved_region_max_luma_delta",
+        "stale_cache_match_max_luma_delta"
+      ],
+      "properties": {
+        "changed_region_min_luma_delta": { "type": "number", "minimum": 1.0, "maximum": 100.0 },
+        "preserved_region_max_luma_delta": { "type": "number", "minimum": 0.5, "maximum": 20.0 },
+        "stale_cache_match_max_luma_delta": { "type": "number", "minimum": 0.5, "maximum": 15.0 }
+      }
+    },
+    "timeout_s": { "type": "integer", "minimum": 30, "maximum": 1800 },
+    "required": { "type": "boolean" }
+  }
+}

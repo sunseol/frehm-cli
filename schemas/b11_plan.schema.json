@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/b11_plan.schema.json",
+  "title": "VEB B11 Isolated Kill, Cleanup & Recovery Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_kind",
+    "id",
+    "layer",
+    "fixture_id",
+    "project_id",
+    "seed",
+    "ops",
+    "output",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "scenario_kind": { "type": "string", "const": "b11" },
+    "id": { "type": "string", "minLength": 1 },
+    "layer": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+    "fixture_id": { "type": "string", "minLength": 1 },
+    "project_id": { "type": "string", "minLength": 1 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op",
+          "width",
+          "height",
+          "frames",
+          "kill_signal",
+          "kill_after_ms",
+          "preset"
+        ],
+        "properties": {
+          "op": { "type": "string", "const": "isolated_kill_recovery" },
+          "width": { "type": "integer", "minimum": 320, "maximum": 1920 },
+          "height": { "type": "integer", "minimum": 180, "maximum": 1080 },
+          "frames": { "type": "integer", "minimum": 60, "maximum": 600 },
+          "kill_signal": { "type": "string", "enum": ["SIGKILL", "SIGTERM"] },
+          "kill_after_ms": { "type": "integer", "minimum": 10, "maximum": 5000 },
+          "preset": { "type": "string", "enum": ["medium", "slow", "slower", "veryslow"] }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["container", "codec", "pixel_format", "audio"],
+      "properties": {
+        "container": { "type": "string", "const": "mp4" },
+        "codec": { "type": "string", "const": "h264" },
+        "pixel_format": { "type": "string", "const": "yuv420p" },
+        "audio": { "type": "boolean", "const": false }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_orphan_processes",
+        "forbid_corrupt_final_publish",
+        "max_residual_temp_after_cleanup",
+        "require_baseline_pixel_match"
+      ],
+      "properties": {
+        "max_orphan_processes": { "type": "integer", "const": 0 },
+        "forbid_corrupt_final_publish": { "type": "boolean", "const": true },
+        "max_residual_temp_after_cleanup": { "type": "integer", "const": 0 },
+        "require_baseline_pixel_match": { "type": "boolean", "const": true }
+      }
+    },
+    "timeout_s": { "type": "integer", "minimum": 30, "maximum": 600 },
+    "required": { "type": "boolean" }
+  }
+}

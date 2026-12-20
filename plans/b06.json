@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "scenario_kind": "b06",
+  "id": "B06",
+  "layer": "L1",
+  "fixture_id": "b06-audio-mix-48k-stereo-4s-v1",
+  "project_id": "veb-synthetic-b06-voice-bgm-mix",
+  "seed": 20261260,
+  "input": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 4.0,
+    "voice_freq_hz": 1000.0,
+    "voice_amp": 0.30,
+    "bgm_freq_hz": 250.0,
+    "bgm_amp": 0.40,
+    "pulse_times_s": [0.5, 1.5, 2.5, 3.5],
+    "pulse_amp": 0.75
+  },
+  "ops": [
+    {
+      "op": "audio_mix",
+      "voice_gain_db": 0.0,
+      "bgm_gain_db": -6.0,
+      "normalize": false
+    }
+  ],
+  "output": {
+    "container": "matroska",
+    "codec": "pcm_s16le",
+    "sample_rate": 48000,
+    "channels": 2,
+    "audio": true,
+    "pixel_format": "yuv420p"
+  },
+  "expect": {
+    "gain_tolerance_db": 0.25,
+    "max_sync_offset_samples": 4,
+    "max_clipped_samples": 0,
+    "min_channel_separation_db": 35.0,
+    "sample_count_tolerance": 64
+  },
+  "timeout_s": 120,
+  "required": true
+}

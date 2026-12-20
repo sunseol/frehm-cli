@@ -1,0 +1,150 @@
+name: Frehm CI Regression & Scheduled Performance/Quality Gate
+
+on:
+  push:
+    branches: ["main", "fix/veb-28f8587", "jacobex/frehm-public-beta"]
+  pull_request:
+  schedule:
+    # Weekly Sunday 03:00 UTC scheduled performance & quality regression audit
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frehm-ci-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install FFmpeg and C11 toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg gcc libc6-dev fonts-nanum
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install build backend, locked dependencies, and editable package
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          pip install -r requirements.lock
+          pip install --no-deps --no-build-isolation -e .
+
+      - name: Check public source hygiene and owner signing controls
+        run: |
+          python -m pytest -q --tb=no --no-showlocals tests/unit/test_public_beta_hygiene.py tests/unit/test_owner_sign_and_notarize.py
+
+      - name: Run automated regression, playback, quality, and performance gate (blocks build on failure)
+        run: |
+          python scripts/run_ci_gate.py \
+            --baseline ci/perf_quality_baseline.json \
+            --report-path "$RUNNER_TEMP/ci_gate_report.json" >"$RUNNER_TEMP/ci_gate_report.log" 2>&1 || {
+              if test -s "$RUNNER_TEMP/ci_gate_report.json"; then
+                jq -r '.violations[].check | select(test("^[a-zA-Z0-9_]+$")) | "Failed check: " + .' "$RUNNER_TEMP/ci_gate_report.json"
+              fi
+              exit 1
+            }
+
+  frehm-rust-ci-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install FFmpeg and libav development headers (no libavfilter)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg pkg-config gcc libc6-dev fonts-nanum \
+            libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
+
+      - name: Set up Rust toolchain (stable, MSRV >= 1.85)
+        run: |
+          rustc --version
+          cargo --version
+          rustup component add rustfmt clippy
+
+      - name: Rust format, clippy (-D warnings), unit tests, and release build
+        working-directory: rust
+        env:
+          RUSTFLAGS: "-C target-cpu=native"
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+          cargo build --release --workspace
+
+      - name: Set up Python 3.12 (verification harness only; Rust product has zero Python dependency)
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install verification-only harness dependencies (VEB + pytest)
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          pip install -r requirements.lock
+          pip install --no-deps --no-build-isolation -e .
+
+      - name: Run full CI v3 Rust product gate & 13-command CLI parity suite (blocks build on regression)
+        run: |
+          python scripts/run_rust_ci_gate.py \
+            --rust-bin "$PWD/rust/target/release/frehm" \
+            --baseline ci/perf_quality_baseline.json \
+            --report-path "$RUNNER_TEMP/rust_ci_gate_report.json" >"$RUNNER_TEMP/rust_ci_gate_report.log" 2>&1 || {
+              if test -s "$RUNNER_TEMP/rust_ci_gate_report.json"; then
+                jq -r '.violations[].check | select(test("^[a-zA-Z0-9_]+$")) | "Failed check: " + .' "$RUNNER_TEMP/rust_ci_gate_report.json"
+              fi
+              exit 1
+            }
+
+      - name: Standalone Rust CLI smoke gate (zero Python on PATH)
+        shell: bash
+        run: |
+          BIN="$PWD/rust/target/release/frehm"
+          TMPW=$(mktemp -d)
+          trap 'rm -rf "$TMPW"' EXIT
+          ldd "$BIN" > "$TMPW/linkage"
+          if grep -Eiq 'python|numpy|libfrehm_native|libfrehm_metal|libavfilter|veb' "$TMPW/linkage"; then
+            exit 1
+          fi
+          mkdir "$TMPW/media"
+          ln -s "$(command -v ffmpeg)" "$(command -v ffprobe)" "$TMPW/media/"
+          frehm() { PATH="$TMPW/media" "$BIN" "$@"; }
+          frehm backends | jq -e '.ok and .native_cpu.available and (.metal_gpu.available == false)'
+          frehm demo --output-dir "$TMPW/demo" --fast | jq -e '.ok'
+          frehm validate "$TMPW/demo/project.json" --check-assets | jq -e '.ok'
+          frehm query "$TMPW/demo/project.json" --summary-only --compact-json | jq -e '.ok'
+          frehm play "$TMPW/demo/project.json" --start 0 --end 15 --unpaced --scale 0.5 | jq -e '.ok'
+          frehm cache status --cache-dir "$TMPW/demo/cache" | jq -e '.ok'
+
+  docker-source-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build from tracked Docker inputs
+        shell: bash
+        run: |
+          git archive HEAD Dockerfile rust scripts/source_preview.sh examples/edit_my_video.sh LICENSE THIRD_PARTY_NOTICES.md |
+            docker build -t frehm:smoke -
+
+      - name: Generate and validate a demo offline as the image user
+        run: |
+          docker run --rm --network none --entrypoint sh frehm:smoke -ec '
+            frehm demo --fast --output-dir /tmp/demo >/dev/null
+            frehm validate /tmp/demo/project.json --check-assets
+            test -s /tmp/demo/project.json
+          '

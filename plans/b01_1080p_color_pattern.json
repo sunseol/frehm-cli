@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "scenario_kind": "b01",
+  "id": "B01_1080P_COLOR_PATTERN",
+  "layer": "L1",
+  "fixture_id": "b01-color-pattern-1920x1080-300f-v1",
+  "project_id": "veb-synthetic-b01-1080p-color-pattern",
+  "seed": 20261214,
+  "input": {
+    "width": 1920,
+    "height": 1080,
+    "fps": [30, 1],
+    "frames": 300,
+    "profile": "color_pattern",
+    "pixel_format": "yuv420p",
+    "color_primaries": "bt709",
+    "color_trc": "bt709",
+    "colorspace": "bt709",
+    "color_range": "tv",
+    "sar": "1:1",
+    "audio": false,
+    "include_structural_markers": false
+  },
+  "ops": [
+    {
+      "op": "encode",
+      "encoder": "libx264",
+      "preset": "medium",
+      "crf": 23,
+      "gop": 60,
+      "bframes": 2,
+      "threads": 4
+    }
+  ],
+  "output": {
+    "container": "mp4",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "color_primaries": "bt709",
+    "color_trc": "bt709",
+    "colorspace": "bt709",
+    "color_range": "tv",
+    "sar": "1:1",
+    "audio": false,
+    "video_stream_count": 1,
+    "allow_attached_pic": false
+  },
+  "expect": {
+    "count": 300,
+    "pts_origin": 0,
+    "pts_rounding": "half_away_from_zero",
+    "pts_tolerance_ticks": 1,
+    "end_time_tolerance_ticks": 1,
+    "require_vmaf": false,
+    "max_color_patch_delta": 12.0
+  },
+  "timeout_s": 300,
+  "required": true
+}

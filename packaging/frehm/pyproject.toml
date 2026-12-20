@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "frehm"
+version = "0.1.0"
+description = "Frehm — standalone local video editing engine for AI agents"
+requires-python = ">=3.10"
+dependencies = [
+  "jsonschema>=4.20",
+  "numpy>=1.26",
+  "psutil>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+frehm = "frehm.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["frehm*"]
+
+[tool.setuptools.package-data]
+frehm = ["schema/*.json", "assets/*.json", "native/*.c", "native/*.m", "native/*.metal"]

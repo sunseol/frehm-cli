@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/b06_plan.schema.json",
+  "title": "VEB B06 Known Audio Mixing (Gain, Channel, Sync, Clipping) Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_kind",
+    "id",
+    "layer",
+    "fixture_id",
+    "project_id",
+    "seed",
+    "input",
+    "ops",
+    "output",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "scenario_kind": { "type": "string", "const": "b06" },
+    "id": { "type": "string", "minLength": 1 },
+    "layer": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+    "fixture_id": { "type": "string", "minLength": 1 },
+    "project_id": { "type": "string", "minLength": 1 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_rate",
+        "channels",
+        "duration_s",
+        "voice_freq_hz",
+        "voice_amp",
+        "bgm_freq_hz",
+        "bgm_amp",
+        "pulse_times_s",
+        "pulse_amp"
+      ],
+      "properties": {
+        "sample_rate": { "type": "integer", "enum": [44100, 48000] },
+        "channels": { "type": "integer", "const": 2 },
+        "duration_s": { "type": "number", "minimum": 1.0, "maximum": 30.0 },
+        "voice_freq_hz": { "type": "number", "minimum": 200.0, "maximum": 4000.0 },
+        "voice_amp": { "type": "number", "minimum": 0.05, "maximum": 0.7 },
+        "bgm_freq_hz": { "type": "number", "minimum": 60.0, "maximum": 1000.0 },
+        "bgm_amp": { "type": "number", "minimum": 0.05, "maximum": 0.7 },
+        "pulse_times_s": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "number", "minimum": 0.1 }
+        },
+        "pulse_amp": { "type": "number", "minimum": 0.4, "maximum": 0.9 }
+      }
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "voice_gain_db", "bgm_gain_db", "normalize"],
+        "properties": {
+          "op": { "type": "string", "const": "audio_mix" },
+          "voice_gain_db": { "type": "number", "minimum": -24.0, "maximum": 12.0 },
+          "bgm_gain_db": { "type": "number", "minimum": -24.0, "maximum": 12.0 },
+          "normalize": { "type": "boolean" }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["container", "codec", "sample_rate", "channels", "audio", "pixel_format"],
+      "properties": {
+        "container": { "type": "string", "enum": ["matroska", "wav"] },
+        "codec": { "type": "string", "const": "pcm_s16le" },
+        "sample_rate": { "type": "integer", "enum": [44100, 48000] },
+        "channels": { "type": "integer", "const": 2 },
+        "audio": { "type": "boolean", "const": true },
+        "pixel_format": { "type": "string", "const": "yuv420p" }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gain_tolerance_db",
+        "max_sync_offset_samples",
+        "max_clipped_samples",
+        "min_channel_separation_db",
+        "sample_count_tolerance"
+      ],
+      "properties": {
+        "gain_tolerance_db": { "type": "number", "minimum": 0.05, "maximum": 2.0 },
+        "max_sync_offset_samples": { "type": "integer", "minimum": 0, "maximum": 480 },
+        "max_clipped_samples": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "min_channel_separation_db": { "type": "number", "minimum": 10.0, "maximum": 60.0 },
+        "sample_count_tolerance": { "type": "integer", "minimum": 0, "maximum": 256 }
+      }
+    },
+    "timeout_s": { "type": "integer", "minimum": 30, "maximum": 600 },
+    "required": { "type": "boolean" }
+  }
+}

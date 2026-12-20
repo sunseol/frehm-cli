@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://frehm.local/schema/project_v1.schema.json",
+  "title": "Frehm Video Editing Project v1",
+  "type": "object",
+  "required": ["schema_version", "project_id", "revision", "canvas", "assets", "tracks"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "canvas": {
+      "type": "object",
+      "required": ["width", "height", "fps_num", "fps_den"],
+      "additionalProperties": true,
+      "properties": {
+        "width": { "type": "integer", "minimum": 16, "maximum": 16384 },
+        "height": { "type": "integer", "minimum": 16, "maximum": 16384 },
+        "fps_num": { "type": "integer", "minimum": 1 },
+        "fps_den": { "type": "integer", "minimum": 1 },
+        "bg_rgb": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 255 },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "sample_rate": { "type": "integer", "minimum": 8000, "maximum": 192000 },
+        "channels": { "type": "integer", "enum": [1, 2] },
+        "timing_mode": { "type": "string", "enum": ["cfr", "vfr_passthrough"] }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "kind", "path"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["video", "image", "audio", "font"] },
+          "path": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "clips"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["video", "image", "subtitle", "audio"] },
+          "z_index": { "type": "integer" },
+          "muted": { "type": "boolean" },
+          "clips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "timeline_start", "duration"],
+              "additionalProperties": true,
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "timeline_start": { "$ref": "#/$defs/timeValue" },
+                "duration": { "$ref": "#/$defs/timeValue" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "undo_stack": { "type": "array" },
+        "redo_stack": { "type": "array" }
+      }
+    }
+  },
+  "$defs": {
+    "timeValue": {
+      "anyOf": [
+        { "type": "integer" },
+        { "type": "number" },
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    }
+  }
+}

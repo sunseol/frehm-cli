@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/b08_plan.schema.json",
+  "title": "VEB B08 Image 10px Move & Restore Incremental Cache Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_kind",
+    "id",
+    "layer",
+    "fixture_id",
+    "project_id",
+    "seed",
+    "input",
+    "base_composite",
+    "ops",
+    "output",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "scenario_kind": { "type": "string", "const": "b08" },
+    "id": { "type": "string", "minLength": 1 },
+    "layer": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+    "fixture_id": { "type": "string", "minLength": 1 },
+    "project_id": { "type": "string", "minLength": 1 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "input": { "type": "object" },
+    "base_composite": { "type": "object" },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op",
+          "target_layer_id",
+          "dx",
+          "dy",
+          "restore_after_move",
+          "segment_frames"
+        ],
+        "properties": {
+          "op": { "type": "string", "const": "layer_move_and_restore" },
+          "target_layer_id": { "type": "string", "minLength": 1 },
+          "dx": { "type": "integer", "minimum": -100, "maximum": 100 },
+          "dy": { "type": "integer", "minimum": -100, "maximum": 100 },
+          "restore_after_move": { "type": "boolean" },
+          "segment_frames": { "type": "integer", "minimum": 15, "maximum": 300 }
+        }
+      }
+    },
+    "output": { "type": "object" },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "layer_count",
+        "pts_origin",
+        "pts_rounding",
+        "pts_tolerance_ticks",
+        "end_time_tolerance_ticks",
+        "max_patch_yuv_delta",
+        "max_outside_yuv_delta",
+        "position_tolerance_px",
+        "preserved_max_yuv_delta",
+        "restore_max_yuv_delta"
+      ],
+      "properties": {
+        "count": { "type": "integer", "minimum": 1 },
+        "layer_count": { "type": "integer", "minimum": 1 },
+        "pts_origin": { "type": "integer" },
+        "pts_rounding": { "type": "string", "enum": ["half_away_from_zero", "round_half_even", "floor"] },
+        "pts_tolerance_ticks": { "type": "integer", "minimum": 0 },
+        "end_time_tolerance_ticks": { "type": "integer", "minimum": 0 },
+        "max_patch_yuv_delta": { "type": "number", "minimum": 0.5, "maximum": 30.0 },
+        "max_outside_yuv_delta": { "type": "number", "minimum": 0.5, "maximum": 20.0 },
+        "position_tolerance_px": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "preserved_max_yuv_delta": { "type": "number", "minimum": 0.5, "maximum": 20.0 },
+        "restore_max_yuv_delta": { "type": "number", "minimum": 0.5, "maximum": 20.0 }
+      }
+    },
+    "timeout_s": { "type": "integer", "minimum": 30, "maximum": 1800 },
+    "required": { "type": "boolean" }
+  }
+}

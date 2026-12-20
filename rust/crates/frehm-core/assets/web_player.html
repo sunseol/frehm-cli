@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Frehm 실시간 A/V 타임라인 프리뷰</title>
+<style>
+  :root { --bg:#0f1117; --panel:#181c26; --border:#2b3245; --fg:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:18px; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif; }
+  .wrap { max-width:1320px; margin:0 auto; display:grid; gap:14px; }
+  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  h1 { margin:0; font-size:18px; font-weight:700; letter-spacing:-0.01em; }
+  .badge { font-size:12px; padding:4px 10px; border-radius:999px; background:#1e293b; border:1px solid var(--border); color:var(--accent); }
+  .stage { background:#000; border:1px solid var(--border); border-radius:8px; overflow:hidden; display:flex; justify-content:center; align-items:center; position:relative; }
+  canvas { display:block; max-width:100%; height:auto; background:#000; }
+  .panel { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:12px 14px; display:grid; gap:10px; }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  button { cursor:pointer; background:#263044; color:var(--fg); border:1px solid #3b4761; border-radius:6px; padding:7px 13px; font-size:13px; font-weight:600; }
+  button:hover { background:#33415c; }
+  button.primary { background:#0284c7; border-color:#0ea5e9; }
+  button.danger { background:#7f1d1d; border-color:#b91c1c; }
+  input[type=range] { flex:1; min-width:220px; accent-color:var(--accent); }
+  input[type=text], select { background:#0f1420; color:var(--fg); border:1px solid var(--border); border-radius:6px; padding:7px 10px; font-size:13px; }
+  .meter-wrap { display:flex; align-items:center; gap:8px; min-width:200px; }
+  .meter-track { width:140px; height:10px; background:#0b0e14; border:1px solid var(--border); border-radius:4px; overflow:hidden; }
+  .meter-fill { height:100%; width:0%; background:linear-gradient(90deg,#22c55e,#eab308,#ef4444); transition:width 40ms linear; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; font-size:12px; color:var(--muted); }
+  .stat { background:#121620; border:1px solid var(--border); border-radius:6px; padding:7px 10px; }
+  .stat b { display:block; color:var(--fg); font-size:14px; margin-top:2px; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Frehm 실시간 A/V 타임라인 프리뷰 <span style="font-weight:400;color:var(--muted);font-size:13px">(라이브 합성 · Web Audio PCM 동기화)</span></h1>
+    <span id="backendBadge" class="badge">초기화 중...</span>
+  </header>
+
+  <div class="stage">
+    <canvas id="screen" width="1280" height="720"></canvas>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <button id="btnPlay" class="primary" onclick="window.__FREHM_PLAYER__.play()">▶ 재생</button>
+      <button id="btnPause" onclick="window.__FREHM_PLAYER__.pause()">⏸ 일시정지</button>
+      <button id="btnStop" class="danger" onclick="window.__FREHM_PLAYER__.stop()">■ 정지/처음</button>
+      <button id="btnStepBack" onclick="window.__FREHM_PLAYER__.step(-1)">◀ -1F</button>
+      <button id="btnStepFwd" onclick="window.__FREHM_PLAYER__.step(1)">+1F ▶</button>
+      <input id="seekSlider" type="range" min="0" max="249" value="0" onchange="window.__FREHM_PLAYER__.seek(parseInt(this.value,10))"/>
+      <div class="meter-wrap">
+        <span style="font-size:12px;color:var(--muted)">오디오 RMS</span>
+        <div class="meter-track"><div id="rmsBar" class="meter-fill"></div></div>
+        <span id="rmsVal" style="font-size:12px;font-variant-numeric:tabular-nums">0.000</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <label for="subSelect" style="font-size:12px;color:var(--muted)">라이브 자막 편집:</label>
+      <select id="subSelect"></select>
+      <input id="subText" type="text" style="flex:1;min-width:240px" placeholder="실시간 반영할 한글/영문 자막 입력"/>
+      <button id="btnLiveEdit" class="primary" onclick="window.__FREHM_PLAYER__.applySubtitleEdit()">⚡ 즉시 반영</button>
+      <span id="editStatus" style="font-size:12px;color:var(--ok)"></span>
+    </div>
+
+    <div class="stats">
+      <div class="stat">프레임 / 시간<b id="stFrame">0 / 0 (0.000s)</b></div>
+      <div class="stat">실제 재생 FPS / 드롭<b id="stFps">0.0 fps · drop 0</b></div>
+      <div class="stat">A/V 클럭 차이 (ms)<b id="stAvSync">0.00 ms</b></div>
+      <div class="stat">오디오 언더런 / 청크<b id="stAudio">0 underrun · 0 chunks</b></div>
+      <div class="stat">리비전 / 세대 (폐기)<b id="stRev">rev 0 · gen 1 (stale 0)</b></div>
+      <div class="stat">상태<b id="stState">대기</b></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SESSION_TOKEN = "__FREHM_SESSION_TOKEN__";
+  const HEADERS = { 'X-Frehm-Token': SESSION_TOKEN };
+  const canvas = document.getElementById('screen');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const seekEl = document.getElementById('seekSlider');
+  const subSel = document.getElementById('subSelect');
+  const subTxt = document.getElementById('subText');
+
+  const AUDIO_CHUNK_SECONDS = 0.5;
+  const AUDIO_LOOKAHEAD_CHUNKS = 2;
+  const VIDEO_PREFETCH_AHEAD = 8;
+  const VIDEO_PREWARM_FRAMES = 4;
+  const FRAME_BUFFER_MAX = 24;
+
+  const T = {
+    ready: false,
+    playing: false,
+    ended: false,
+    state: 'paused',
+    currentFrame: 0,
+    totalFrames: 1,
+    fps: 30,
+    fpsNum: 30,
+    fpsDen: 1,
+    sampleRate: 48000,
+    audioTotalSamples: 0,
+    hasAudio: false,
+    width: 1280,
+    height: 720,
+    revision: 0,
+    generation: 1,
+    backendUsed: 'auto',
+    paintedFrames: 0,
+    uniqueFramesPainted: new Set(),
+    droppedFrames: 0,
+    lateFrames: 0,
+    staleDiscardedFrames: 0,
+    audioUnderruns: 0,
+    audioChunksScheduled: 0,
+    audioMaxRms: 0.0,
+    audioRmsSamples: [],
+    avClockDiffsMs: [],
+    composeMsSamples: [],
+    seekLatenciesMs: [],
+    liveEditLatenciesMs: [],
+    firstPaintMs: null,
+    playStartPerfMs: null,
+    playEndPerfMs: null,
+    lastPaintedGen: 0,
+    lastPaintedFrame: -1,
+    lastPaintedChecksum: 0,
+  };
+  window.__FREHM_TELEMETRY__ = T;
+
+  let audioCtx = null;
+  let analyser = null;
+  let gainNode = null;
+  let activeAudioSources = [];
+  let baseMediaTimeSec = 0.0;
+  let baseAudioCtxTimeSec = 0.0;
+  let nextAudioSample = 0;
+  let nextAudioPlayTime = 0.0;
+  let audioSchedulerTimer = null;
+  let rafId = null;
+  let fetchAbort = new AbortController();
+  const frameBuffer = new Map(); // frameIndex -> { gen, frame, ptsMs, imageData, composeMs, checksum }
+  const inflightFrames = new Set();
+  let lastTargetFrame = -1;
+
+  function apiFetch(url, opts = {}) {
+    const headers = Object.assign({}, HEADERS, opts.headers || {});
+    return fetch(url, Object.assign({}, opts, { headers }));
+  }
+
+  function ensureAudioGraph() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC({ sampleRate: T.sampleRate });
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = 1.0; // Never touches OS volume or system mute
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      gainNode.connect(analyser);
+      analyser.connect(audioCtx.destination);
+    }
+    return audioCtx;
+  }
+
+  function stopAudioNodes() {
+    if (audioSchedulerTimer) { clearInterval(audioSchedulerTimer); audioSchedulerTimer = null; }
+    for (const src of activeAudioSources) {
+      try { src.stop(); src.disconnect(); } catch (_e) {}
+    }
+    activeAudioSources = [];
+  }
+
+  function resetTransportBuffers() {
+    try { fetchAbort.abort(); } catch (_e) {}
+    fetchAbort = new AbortController();
+    frameBuffer.clear();
+    inflightFrames.clear();
+    stopAudioNodes();
+  }
+
+  function syncSubtitleSelector(subs) {
+    const prev = subSel.value;
+    subSel.innerHTML = '';
+    for (const s of (subs || [])) {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = `${s.id} [${s.timeline_start}..${s.timeline_start + s.duration}] ${s.text}`;
+      opt.dataset.text = s.text;
+      subSel.appendChild(opt);
+    }
+    if (prev && [...subSel.options].some(o => o.value === prev)) subSel.value = prev;
+    if (subSel.selectedOptions.length > 0 && !subTxt.value) {
+      subTxt.value = subSel.selectedOptions[0].dataset.text || '';
+    }
+  }
+  subSel.addEventListener('change', () => {
+    if (subSel.selectedOptions.length > 0) subTxt.value = subSel.selectedOptions[0].dataset.text || '';
+  });
+
+  function updateHud() {
+    const sec = T.currentFrame / Math.max(1e-6, T.fps);
+    document.getElementById('stFrame').textContent = `${T.currentFrame} / ${T.totalFrames} (${sec.toFixed(3)}s)`;
+    const elapsedSec = T.playStartPerfMs ? (((T.playEndPerfMs || performance.now()) - T.playStartPerfMs) / 1000.0) : 0;
+    const effFps = elapsedSec > 0.05 ? (T.paintedFrames / elapsedSec) : 0;
+    document.getElementById('stFps').textContent = `${effFps.toFixed(1)} fps · drop ${T.droppedFrames}`;
+    const lastAv = T.avClockDiffsMs.length ? T.avClockDiffsMs[T.avClockDiffsMs.length - 1] : 0;
+    document.getElementById('stAvSync').textContent = `${lastAv.toFixed(2)} ms`;
+    document.getElementById('stAudio').textContent = `${T.audioUnderruns} underrun · ${T.audioChunksScheduled} chunks`;
+    document.getElementById('stRev').textContent = `rev ${T.revision} · gen ${T.generation} (stale ${T.staleDiscardedFrames})`;
+    document.getElementById('stState').textContent = T.state;
+    document.getElementById('backendBadge').textContent = `${T.backendUsed} · ${T.width}×${T.height} @ ${T.fps.toFixed(2)}fps`;
+    seekEl.value = String(T.currentFrame);
+  }
+
+  function sampleAudioRms() {
+    if (!analyser || !T.playing) return 0;
+    const buf = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(buf);
+    let sumSq = 0;
+    for (let i = 0; i < buf.length; i++) sumSq += buf[i] * buf[i];
+    const rms = Math.sqrt(sumSq / buf.length);
+    T.audioRmsSamples.push(rms);
+    if (rms > T.audioMaxRms) T.audioMaxRms = rms;
+    const pct = Math.min(100, Math.round(rms * 250));
+    document.getElementById('rmsBar').style.width = pct + '%';
+    document.getElementById('rmsVal').textContent = rms.toFixed(3);
+    return rms;
+  }
+
+  async function fetchFrame(frameIndex, expectedGen) {
+    if (frameIndex < 0 || frameIndex >= T.totalFrames) return null;
+    const existing = frameBuffer.get(frameIndex);
+    if (existing && existing.gen === expectedGen) return existing;
+    if (inflightFrames.has(frameIndex)) return null;
+    inflightFrames.add(frameIndex);
+    const sig = fetchAbort.signal;
+    try {
+      const resp = await apiFetch(`/api/frame.rgba?f=${frameIndex}&gen=${expectedGen}`, { signal: sig });
+      if (!resp.ok) return null;
+      const gen = parseInt(resp.headers.get('X-Frehm-Gen') || '0', 10);
+      const w = parseInt(resp.headers.get('X-Frehm-Width') || String(T.width), 10);
+      const h = parseInt(resp.headers.get('X-Frehm-Height') || String(T.height), 10);
+      const ptsMs = parseFloat(resp.headers.get('X-Frehm-PTS-Ms') || '0');
+      const composeMs = parseFloat(resp.headers.get('X-Frehm-Compose-Ms') || '0');
+      const ab = await resp.arrayBuffer();
+      if (gen !== T.generation) {
+        T.staleDiscardedFrames += 1;
+        return null;
+      }
+      const u8 = new Uint8ClampedArray(ab);
+      let csum = 0;
+      for (let i = 0; i < u8.length; i += 4096) csum = (csum + u8[i]) & 0x7fffffff;
+      const item = { gen, frame: frameIndex, ptsMs, composeMs, imageData: new ImageData(u8, w, h), checksum: csum };
+      frameBuffer.set(frameIndex, item);
+      while (frameBuffer.size > FRAME_BUFFER_MAX) {
+        const oldest = frameBuffer.keys().next().value;
+        frameBuffer.delete(oldest);
+      }
+      return item;
+    } catch (_err) {
+      return null;
+    } finally {
+      inflightFrames.delete(frameIndex);
+    }
+  }
+
+  function paintFrameItem(item, audioClockSec = null) {
+    if (!item) return false;
+    if (item.gen !== T.generation) {
+      T.staleDiscardedFrames += 1;
+      return false;
+    }
+    if (canvas.width !== item.imageData.width || canvas.height !== item.imageData.height) {
+      canvas.width = item.imageData.width;
+      canvas.height = item.imageData.height;
+    }
+    ctx.putImageData(item.imageData, 0, 0);
+    T.currentFrame = item.frame;
+    T.lastPaintedFrame = item.frame;
+    T.lastPaintedGen = item.gen;
+    T.lastPaintedChecksum = item.checksum;
+    T.paintedFrames += 1;
+    T.uniqueFramesPainted.add(item.frame);
+    T.composeMsSamples.push(item.composeMs);
+    if (T.firstPaintMs === null) T.firstPaintMs = performance.now();
+    if (audioClockSec !== null) {
+      const framePtsSec = item.frame / Math.max(1e-6, T.fps);
+      const diffMs = Math.abs(audioClockSec - framePtsSec) * 1000.0;
+      T.avClockDiffsMs.push(diffMs);
+      if (diffMs > (1000.0 / T.fps) * 0.6) T.lateFrames += 1;
+    }
+    updateHud();
+    return true;
+  }
+
+  async function fetchAudioBufferChunk(expectedGen) {
+    if (!T.playing || !T.hasAudio || !audioCtx || expectedGen !== T.generation) return null;
+    if (nextAudioSample >= T.audioTotalSamples) return null;
+    const chunkSamples = Math.min(Math.round(T.sampleRate * AUDIO_CHUNK_SECONDS), T.audioTotalSamples - nextAudioSample);
+    if (chunkSamples <= 0) return null;
+    const s0 = nextAudioSample;
+    nextAudioSample += chunkSamples;
+    const sig = fetchAbort.signal;
+    try {
+      const resp = await apiFetch(`/api/audio.pcm?start_sample=${s0}&samples=${chunkSamples}&gen=${expectedGen}`, { signal: sig });
+      if (!resp.ok) return null;
+      const gen = parseInt(resp.headers.get('X-Frehm-Gen') || '0', 10);
+      if (gen !== T.generation || !T.playing) return null;
+      const ab = await resp.arrayBuffer();
+      const f32 = new Float32Array(ab);
+      const n = Math.floor(f32.length / 2);
+      if (n <= 0) return null;
+      const audioBuf = audioCtx.createBuffer(2, n, T.sampleRate);
+      const chL = audioBuf.getChannelData(0);
+      const chR = audioBuf.getChannelData(1);
+      for (let i = 0; i < n; i++) {
+        chL[i] = f32[i * 2];
+        chR[i] = f32[i * 2 + 1];
+      }
+      return audioBuf;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function enqueueAudioBuffer(audioBuf) {
+    if (!audioBuf || !audioCtx || !T.playing) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = audioBuf;
+    src.connect(gainNode);
+    const now = audioCtx.currentTime;
+    if (nextAudioPlayTime < now - 0.02) {
+      T.audioUnderruns += 1;
+      nextAudioPlayTime = now + 0.01;
+    }
+    const startAt = Math.max(now, nextAudioPlayTime);
+    src.start(startAt);
+    nextAudioPlayTime = startAt + (audioBuf.length / T.sampleRate);
+    T.audioChunksScheduled += 1;
+    activeAudioSources.push(src);
+    src.onended = () => {
+      const ix = activeAudioSources.indexOf(src);
+      if (ix >= 0) activeAudioSources.splice(ix, 1);
+    };
+  }
+
+  async function scheduleAudioChunk(expectedGen) {
+    const audioBuf = await fetchAudioBufferChunk(expectedGen);
+    if (audioBuf && expectedGen === T.generation && T.playing) {
+      enqueueAudioBuffer(audioBuf);
+    }
+  }
+
+  function pumpPrefetch(fromFrame, expectedGen) {
+    for (let k = 0; k <= VIDEO_PREFETCH_AHEAD; k++) {
+      const nf = fromFrame + k;
+      if (nf < T.totalFrames && !frameBuffer.has(nf) && !inflightFrames.has(nf)) {
+        fetchFrame(nf, expectedGen);
+      }
+    }
+  }
+
+  function playbackLoop() {
+    if (!T.playing) return;
+    const ac = audioCtx;
+    const mediaTime = ac ? (baseMediaTimeSec + Math.max(0, ac.currentTime - baseAudioCtxTimeSec)) : (baseMediaTimeSec + (performance.now() - T.playStartPerfMs) / 1000.0);
+    const targetFrame = Math.floor(mediaTime * T.fps);
+    sampleAudioRms();
+
+    if (targetFrame >= T.totalFrames) {
+      T.playing = false;
+      T.ended = true;
+      T.state = 'ended';
+      T.playEndPerfMs = performance.now();
+      stopAudioNodes();
+      updateHud();
+      return;
+    }
+
+    if (targetFrame > lastTargetFrame) {
+      if (lastTargetFrame >= 0 && targetFrame > lastTargetFrame + 1) {
+        T.droppedFrames += (targetFrame - lastTargetFrame - 1);
+      }
+      lastTargetFrame = targetFrame;
+      const item = frameBuffer.get(targetFrame);
+      if (item && item.gen === T.generation) {
+        paintFrameItem(item, mediaTime);
+        frameBuffer.delete(targetFrame);
+      } else {
+        fetchFrame(targetFrame, T.generation).then(it => {
+          if (it && T.playing && it.frame >= T.lastPaintedFrame) paintFrameItem(it, mediaTime);
+        });
+      }
+      pumpPrefetch(targetFrame + 1, T.generation);
+    }
+    rafId = requestAnimationFrame(playbackLoop);
+  }
+
+  async function loadState() {
+    const r = await (await apiFetch('/api/state')).json();
+    T.totalFrames = r.total_frames;
+    T.fps = r.fps;
+    T.fpsNum = r.fps_num;
+    T.fpsDen = r.fps_den;
+    T.sampleRate = r.sample_rate;
+    T.audioTotalSamples = r.audio_total_samples;
+    T.hasAudio = r.has_audio;
+    T.width = r.width;
+    T.height = r.height;
+    T.currentFrame = r.current_frame;
+    T.revision = r.revision;
+    T.generation = r.generation;
+    T.backendUsed = r.backend_used;
+    seekEl.max = String(Math.max(0, T.totalFrames - 1));
+    syncSubtitleSelector(r.subtitles);
+    updateHud();
+    return r;
+  }
+
+  window.__FREHM_PLAYER__ = {
+    async init() {
+      await loadState();
+      const first = await fetchFrame(T.currentFrame, T.generation);
+      paintFrameItem(first);
+      T.ready = true;
+      return T;
+    },
+    async play() {
+      if (T.playing) return;
+      if (T.currentFrame >= T.totalFrames - 1) T.currentFrame = 0;
+      T.ended = false;
+      T.playing = true;
+      T.state = 'playing';
+      T.playEndPerfMs = null;
+      if (T.playStartPerfMs === null) T.playStartPerfMs = performance.now();
+      const gen = T.generation;
+      resetTransportBuffers();
+      const ac = ensureAudioGraph();
+      if (ac.state === 'suspended') await ac.resume();
+
+      baseMediaTimeSec = T.currentFrame / Math.max(1e-6, T.fps);
+      nextAudioSample = Math.round(baseMediaTimeSec * T.sampleRate);
+      lastTargetFrame = T.currentFrame - 1;
+
+      // Pre-warm initial video frames & initial audio chunks BEFORE latching master audio clock
+      // (eliminates startup clock-advance frame drops while HTTP pre-buffers arrive)
+      const videoPrewarmPromises = [];
+      for (let k = 0; k < VIDEO_PREWARM_FRAMES; k++) {
+        const nf = T.currentFrame + k;
+        if (nf < T.totalFrames) videoPrewarmPromises.push(fetchFrame(nf, gen));
+      }
+      const audioPrewarmPromises = [];
+      if (T.hasAudio) {
+        for (let i = 0; i < AUDIO_LOOKAHEAD_CHUNKS; i++) {
+          audioPrewarmPromises.push(fetchAudioBufferChunk(gen));
+        }
+      }
+      const [, prewarmedAudioBufs] = await Promise.all([
+        Promise.all(videoPrewarmPromises),
+        Promise.all(audioPrewarmPromises),
+      ]);
+      if (!T.playing || gen !== T.generation) return;
+
+      pumpPrefetch(T.currentFrame + VIDEO_PREWARM_FRAMES, gen);
+      baseAudioCtxTimeSec = ac.currentTime + 0.03;
+      nextAudioPlayTime = baseAudioCtxTimeSec;
+      if (T.hasAudio) {
+        for (const abuf of prewarmedAudioBufs) {
+          if (abuf) enqueueAudioBuffer(abuf);
+        }
+        audioSchedulerTimer = setInterval(() => {
+          if (!T.playing || !audioCtx) return;
+          while (nextAudioPlayTime - audioCtx.currentTime < AUDIO_CHUNK_SECONDS * AUDIO_LOOKAHEAD_CHUNKS && nextAudioSample < T.audioTotalSamples) {
+            scheduleAudioChunk(gen);
+            break;
+          }
+        }, 100);
+      }
+      apiFetch('/api/play', { method: 'POST' }).catch(() => {});
+      updateHud();
+      rafId = requestAnimationFrame(playbackLoop);
+    },
+    async pause() {
+      T.playing = false;
+      T.state = 'paused';
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      stopAudioNodes();
+      await apiFetch('/api/pause', { method: 'POST' });
+      updateHud();
+    },
+    async stop() {
+      T.playing = false;
+      T.ended = false;
+      T.state = 'stopped';
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      resetTransportBuffers();
+      await apiFetch('/api/stop', { method: 'POST' });
+      await this.seek(0);
+    },
+    async seek(frameIndex) {
+      const wasPlaying = T.playing;
+      if (wasPlaying) await this.pause();
+      const t0 = performance.now();
+      const f = Math.max(0, Math.min(T.totalFrames - 1, frameIndex));
+      resetTransportBuffers();
+      const r = await (await apiFetch(`/api/seek?f=${f}`, { method: 'POST' })).json();
+      T.currentFrame = r.current_frame;
+      T.generation = r.generation;
+      T.revision = r.revision;
+      const item = await fetchFrame(f, T.generation);
+      paintFrameItem(item);
+      T.seekLatenciesMs.push(performance.now() - t0);
+      if (wasPlaying) await this.play();
+      return r;
+    },
+    async step(delta) {
+      if (T.playing) await this.pause();
+      const r = await (await apiFetch(`/api/step?d=${delta}`, { method: 'POST' })).json();
+      T.currentFrame = r.current_frame;
+      T.generation = r.generation;
+      const item = await fetchFrame(T.currentFrame, T.generation);
+      paintFrameItem(item);
+      return r;
+    },
+    async applyLiveEdit(commands) {
+      const wasPlaying = T.playing;
+      if (wasPlaying) await this.pause();
+      const t0 = performance.now();
+      resetTransportBuffers();
+      const resp = await apiFetch('/api/edit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(commands),
+      });
+      const data = await resp.json();
+      if (!data.ok) throw new Error(JSON.stringify(data));
+      T.generation = data.generation;
+      T.revision = data.edit.revision;
+      await loadState();
+      const item = await fetchFrame(T.currentFrame, T.generation);
+      paintFrameItem(item);
+      const dt = performance.now() - t0;
+      T.liveEditLatenciesMs.push(dt);
+      document.getElementById('editStatus').textContent = `반영 완료 (rev=${T.revision}, ${dt.toFixed(1)}ms)`;
+      if (wasPlaying) await this.play();
+      return data;
+    },
+    async applySubtitleEdit() {
+      const cid = subSel.value;
+      if (!cid) return;
+      return this.applyLiveEdit([{ op: 'update_clip', clip_id: cid, patch: { text: subTxt.value } }]);
+    },
+  };
+
+  window.__FREHM_PLAYER__.init();
+})();
+</script>
+</body>
+</html>

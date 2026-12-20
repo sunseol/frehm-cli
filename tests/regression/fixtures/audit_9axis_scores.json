@@ -1,0 +1,70 @@
+{
+  "fixture_id": "veb-audit-9axis-weighted-sum-v1",
+  "immutable": true,
+  "synthetic_data_notice": "All three engine rows are hypothetical/synthetic audit reference inputs (higher_is_better, 0-100 scale) per VEB_Fix_Order §4.",
+  "axes": [
+    {"id": "processing_performance", "label_ko": "처리 성능", "weight_pct": 15, "direction": "higher_is_better"},
+    {"id": "resource_efficiency", "label_ko": "자원 효율", "weight_pct": 10, "direction": "higher_is_better"},
+    {"id": "video_quality", "label_ko": "영상 품질", "weight_pct": 10, "direction": "higher_is_better"},
+    {"id": "editing_accuracy", "label_ko": "편집 정확성", "weight_pct": 15, "direction": "higher_is_better"},
+    {"id": "stability", "label_ko": "안정성", "weight_pct": 15, "direction": "higher_is_better"},
+    {"id": "realtime_editing", "label_ko": "실시간 편집", "weight_pct": 10, "direction": "higher_is_better"},
+    {"id": "scalability", "label_ko": "규모 확장성", "weight_pct": 5, "direction": "higher_is_better"},
+    {"id": "ai_usability", "label_ko": "AI 활용성", "weight_pct": 15, "direction": "higher_is_better"},
+    {"id": "feature_extensibility", "label_ko": "기능 확장성", "weight_pct": 5, "direction": "higher_is_better"}
+  ],
+  "expected_weight_sum_pct": 100,
+  "cases": [
+    {
+      "id": "current_cli",
+      "label_ko": "현재 CLI",
+      "scores_by_axis": {
+        "processing_performance": 72,
+        "resource_efficiency": 65,
+        "video_quality": 95,
+        "editing_accuracy": 88,
+        "stability": 94,
+        "realtime_editing": 15,
+        "scalability": 58,
+        "ai_usability": 43,
+        "feature_extensibility": 40
+      },
+      "expected_integer_weighted_sum": 6695,
+      "expected_score": "66.95"
+    },
+    {
+      "id": "optimized_ffmpeg",
+      "label_ko": "최적화 FFmpeg",
+      "scores_by_axis": {
+        "processing_performance": 85,
+        "resource_efficiency": 89,
+        "video_quality": 95,
+        "editing_accuracy": 92,
+        "stability": 96,
+        "realtime_editing": 42,
+        "scalability": 76,
+        "ai_usability": 64,
+        "feature_extensibility": 52
+      },
+      "expected_integer_weighted_sum": 7955,
+      "expected_score": "79.55"
+    },
+    {
+      "id": "custom_engine",
+      "label_ko": "자체 엔진",
+      "scores_by_axis": {
+        "processing_performance": 88,
+        "resource_efficiency": 78,
+        "video_quality": 94,
+        "editing_accuracy": 97,
+        "stability": 83,
+        "realtime_editing": 96,
+        "scalability": 87,
+        "ai_usability": 95,
+        "feature_extensibility": 92
+      },
+      "expected_integer_weighted_sum": 9020,
+      "expected_score": "90.20"
+    }
+  ]
+}

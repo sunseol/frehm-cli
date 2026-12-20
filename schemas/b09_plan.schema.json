@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/b09_plan.schema.json",
+  "title": "VEB B09 Real 4K Source to 9:16 Vertical Shorts Transform Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_kind",
+    "id",
+    "layer",
+    "fixture_id",
+    "project_id",
+    "seed",
+    "input",
+    "ops",
+    "output",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "scenario_kind": { "type": "string", "const": "b09" },
+    "id": { "type": "string", "minLength": 1 },
+    "layer": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+    "fixture_id": { "type": "string", "minLength": 1 },
+    "project_id": { "type": "string", "minLength": 1 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps", "frames", "pixel_format", "color_primaries", "color_trc", "colorspace", "color_range"],
+      "properties": {
+        "width": { "type": "integer", "const": 3840 },
+        "height": { "type": "integer", "const": 2160 },
+        "fps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "frames": { "type": "integer", "minimum": 10, "maximum": 300 },
+        "pixel_format": { "type": "string", "const": "yuv420p" },
+        "color_primaries": { "type": "string", "const": "bt709" },
+        "color_trc": { "type": "string", "const": "bt709" },
+        "colorspace": { "type": "string", "const": "bt709" },
+        "color_range": { "type": "string", "const": "tv" }
+      }
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op",
+          "rotation_deg",
+          "crop_x",
+          "crop_y",
+          "crop_w",
+          "crop_h",
+          "target_w",
+          "target_h",
+          "encoder",
+          "preset",
+          "crf",
+          "threads"
+        ],
+        "properties": {
+          "op": { "type": "string", "const": "vertical_shorts_4k" },
+          "rotation_deg": { "type": "integer", "enum": [0, 90, 180, 270] },
+          "crop_x": { "type": "integer", "minimum": 0 },
+          "crop_y": { "type": "integer", "minimum": 0 },
+          "crop_w": { "type": "integer", "minimum": 180 },
+          "crop_h": { "type": "integer", "minimum": 320 },
+          "target_w": { "type": "integer", "const": 1080 },
+          "target_h": { "type": "integer", "const": 1920 },
+          "encoder": { "type": "string", "const": "libx264" },
+          "preset": { "type": "string", "enum": ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium"] },
+          "crf": { "type": "integer", "minimum": 10, "maximum": 32 },
+          "threads": { "type": "integer", "minimum": 1, "maximum": 16 }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "container",
+        "codec",
+        "width",
+        "height",
+        "pixel_format",
+        "color_primaries",
+        "color_trc",
+        "colorspace",
+        "color_range",
+        "sar",
+        "audio"
+      ],
+      "properties": {
+        "container": { "type": "string", "const": "mp4" },
+        "codec": { "type": "string", "const": "h264" },
+        "width": { "type": "integer", "const": 1080 },
+        "height": { "type": "integer", "const": 1920 },
+        "pixel_format": { "type": "string", "const": "yuv420p" },
+        "color_primaries": { "type": "string", "const": "bt709" },
+        "color_trc": { "type": "string", "const": "bt709" },
+        "colorspace": { "type": "string", "const": "bt709" },
+        "color_range": { "type": "string", "const": "tv" },
+        "sar": { "type": "string", "const": "1:1" },
+        "audio": { "type": "boolean", "const": false }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "target_dar",
+        "max_roi_yuv_delta",
+        "max_border_bleed_ratio"
+      ],
+      "properties": {
+        "count": { "type": "integer", "minimum": 10 },
+        "target_dar": { "type": "string", "const": "9:16" },
+        "max_roi_yuv_delta": { "type": "number", "minimum": 1.0, "maximum": 20.0 },
+        "max_border_bleed_ratio": { "type": "number", "minimum": 0.0, "maximum": 0.1 }
+      }
+    },
+    "timeout_s": { "type": "integer", "minimum": 30, "maximum": 600 },
+    "required": { "type": "boolean" }
+  }
+}

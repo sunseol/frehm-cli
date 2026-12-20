@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/b01_plan.schema.json",
+  "title": "VEB B01 Encoding & Quality Plan Schema v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_kind",
+    "id",
+    "layer",
+    "fixture_id",
+    "project_id",
+    "seed",
+    "input",
+    "ops",
+    "output",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "scenario_kind": { "type": "string", "const": "b01" },
+    "id": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{1,63}$" },
+    "layer": { "type": "string", "enum": ["L0", "L1", "L2", "L3", "L4", "L5"] },
+    "fixture_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "project_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "required_capabilities": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "fps",
+        "frames",
+        "profile",
+        "pixel_format",
+        "color_primaries",
+        "color_trc",
+        "colorspace",
+        "color_range",
+        "sar",
+        "audio"
+      ],
+      "properties": {
+        "width": { "type": "integer", "minimum": 64, "multipleOf": 2 },
+        "height": { "type": "integer", "minimum": 64, "multipleOf": 2 },
+        "fps": { "$ref": "#/$defs/positiveRational" },
+        "frames": { "type": "integer", "minimum": 2, "maximum": 1000000 },
+        "profile": {
+          "type": "string",
+          "enum": ["composite_sd", "static_detail", "fast_motion", "low_light", "color_pattern"]
+        },
+        "pixel_format": { "type": "string", "enum": ["yuv420p"] },
+        "color_primaries": { "type": "string", "enum": ["bt709"] },
+        "color_trc": { "type": "string", "enum": ["bt709"] },
+        "colorspace": { "type": "string", "enum": ["bt709"] },
+        "color_range": { "type": "string", "enum": ["tv"] },
+        "sar": { "type": "string", "const": "1:1" },
+        "audio": { "type": "boolean" },
+        "include_structural_markers": { "type": "boolean" }
+      }
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "encoder", "preset", "gop", "bframes", "threads"],
+        "properties": {
+          "op": { "type": "string", "enum": ["encode", "encode_quality_target"] },
+          "encoder": { "type": "string", "enum": ["libx264"] },
+          "preset": {
+            "type": "string",
+            "enum": ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"]
+          },
+          "crf": { "type": "integer", "minimum": 0, "maximum": 51 },
+          "gop": { "type": "integer", "minimum": 1, "maximum": 600 },
+          "bframes": { "type": "integer", "minimum": 0, "maximum": 16 },
+          "threads": { "type": "integer", "minimum": 1, "maximum": 64 },
+          "target_metric": { "type": "string", "enum": ["ssim_mean", "vmaf_mean"] },
+          "target_value": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 100.0 },
+          "target_tolerance": { "type": "number", "exclusiveMinimum": 0.0 },
+          "coarse_grid": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "integer", "minimum": 0, "maximum": 51 }
+          },
+          "bitrate_grid_kbps": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "integer", "minimum": 50 }
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "container",
+        "codec",
+        "pixel_format",
+        "color_primaries",
+        "color_trc",
+        "colorspace",
+        "color_range",
+        "sar",
+        "audio"
+      ],
+      "properties": {
+        "container": { "type": "string", "enum": ["mp4", "matroska"] },
+        "codec": { "type": "string", "enum": ["h264", "libx264"] },
+        "pixel_format": { "type": "string", "enum": ["yuv420p"] },
+        "color_primaries": { "type": "string", "enum": ["bt709"] },
+        "color_trc": { "type": "string", "enum": ["bt709"] },
+        "colorspace": { "type": "string", "enum": ["bt709"] },
+        "color_range": { "type": "string", "enum": ["tv"] },
+        "sar": { "type": "string", "const": "1:1" },
+        "audio": { "type": "boolean" },
+        "video_stream_count": { "type": "integer", "minimum": 1 },
+        "allow_attached_pic": { "type": "boolean" }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "pts_origin",
+        "pts_rounding",
+        "pts_tolerance_ticks",
+        "end_time_tolerance_ticks",
+        "require_vmaf"
+      ],
+      "properties": {
+        "count": { "type": "integer", "minimum": 2 },
+        "pts_origin": { "type": "integer", "minimum": 0 },
+        "pts_rounding": {
+          "type": "string",
+          "enum": ["half_away_from_zero", "half_even", "floor", "ceil", "trunc"]
+        },
+        "pts_tolerance_ticks": { "type": "integer", "minimum": 0 },
+        "end_time_tolerance_ticks": { "type": "integer", "minimum": 0 },
+        "require_vmaf": { "type": "boolean" },
+        "min_ssim_mean": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "max_color_patch_delta": { "type": "number", "minimum": 0.0 }
+      }
+    },
+    "timeout_s": { "type": "number", "exclusiveMinimum": 0 },
+    "required": { "type": "boolean" }
+  },
+  "$defs": {
+    "positiveRational": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "integer", "minimum": 1 }
+      ],
+      "items": false
+    }
+  }
+}

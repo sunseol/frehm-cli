@@ -1,0 +1,44 @@
+{
+  "schema_version": "frehm-ci-baseline-v3",
+  "baseline_commit": "7f0fd91",
+  "historical_reference_commit": "15dab28",
+  "notes": "Protects static checks, pytest, real HD 720p H.264/AAC paced 30fps playback, objective video 1.5x Lanczos-3 + 4:1 box-area PSNR/SSIM, audio Windowed-Sinc SNR, long-GOP keyframe seek exactness/latency, soak RSS omission guard, selective query token budget, and VEB B05/B07/B09 quality/latency/RSS.",
+  "measured_reference": {
+    "macos_m1_max": {
+      "b05_wall_s": 0.5737,
+      "b07_partial_cached_s": 0.1696,
+      "b07_chunks_reused": 9,
+      "b09_wall_s": 1.1693,
+      "b09_peak_rss_mb": 1157.2,
+      "preview_hd_paced_capable_fps": 220.0,
+      "preview_hd_drop_rate": 0.0,
+      "preview_hd_av_sync_p95_ms": 5.47,
+      "video_1080p_to_720p_psnr_db": 48.648,
+      "video_1080p_to_720p_ssim": 0.99992,
+      "video_4x_box_psnr_db": 54.1,
+      "audio_44k_to_48k_snr_db": 86.27,
+      "long_gop_seek_ms": 97.41,
+      "soak_rss_omissions": 0,
+      "agent_query_summary_tokens": 113
+    }
+  },
+  "thresholds": {
+    "quality_pass_required": true,
+    "b05_wall_max_s": 1.8,
+    "b07_partial_cached_max_s": 0.8,
+    "b07_chunks_reused_min": 9,
+    "b09_wall_max_s": 3.2,
+    "b09_peak_rss_max_mb": 1200.0,
+    "preview_hd_min_fps": 30.0,
+    "preview_hd_max_drop_rate": 0.05,
+    "preview_hd_max_underruns": 0,
+    "preview_hd_max_av_sync_p95_ms": 30.0,
+    "video_downscale_min_psnr_db": 45.0,
+    "video_downscale_min_ssim": 0.999,
+    "video_box4x_min_psnr_db": 50.0,
+    "audio_resample_min_snr_db": 80.0,
+    "long_gop_seek_max_ms": 800.0,
+    "soak_rss_omissions_max": 0,
+    "agent_query_summary_max_tokens": 150
+  }
+}

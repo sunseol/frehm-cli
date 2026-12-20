@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "scenario_kind": "b03",
+  "id": "B03",
+  "layer": "L2",
+  "fixture_id": "b03-cfr-video-10clips-v1",
+  "project_id": "veb-synthetic-b03-v",
+  "seed": 20261203,
+  "timing_mode": "cfr",
+  "strict_input_compatibility": true,
+  "input_video": {
+    "width": 64,
+    "height": 64,
+    "fps": [30, 1],
+    "pixel_format": "gray"
+  },
+  "clips": [
+    { "clip_id": 0, "frames": 1 },
+    { "clip_id": 1, "frames": 29 },
+    { "clip_id": 2, "frames": 31 },
+    { "clip_id": 3, "frames": 7 },
+    { "clip_id": 4, "frames": 53 },
+    { "clip_id": 5, "frames": 19 },
+    { "clip_id": 6, "frames": 60 },
+    { "clip_id": 7, "frames": 2 },
+    { "clip_id": 8, "frames": 43 },
+    { "clip_id": 9, "frames": 55 }
+  ],
+  "ops": [
+    {
+      "op": "concat",
+      "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    }
+  ],
+  "output": {
+    "container": "matroska",
+    "codec": "ffv1",
+    "pixel_format": "gray",
+    "audio": false,
+    "video_stream_count": 1,
+    "allow_attached_pic": false
+  },
+  "expect": {
+    "total_frames": 300,
+    "pts_origin": 0,
+    "pts_time_base": [1, 1000],
+    "pts_rounding": "half_away_from_zero",
+    "pts_tolerance_ticks": 0,
+    "end_time_tolerance_ticks": 0,
+    "pixel_error": 0
+  },
+  "timeout_s": 60,
+  "required": true
+}

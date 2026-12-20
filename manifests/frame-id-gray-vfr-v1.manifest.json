@@ -1,0 +1,50 @@
+{
+  "manifest_version": "1.0",
+  "fixture_id": "frame-id-gray-vfr-v1",
+  "project_id": "veb-synthetic-b02",
+  "generator_name": "veb.fixtures.frame_id_gray",
+  "generator_version": "1.0.0",
+  "seed": 0,
+  "license": "CC0-1.0-synthetic",
+  "created_at_utc": "2026-12-16T20:18:16.873590+00:00",
+  "media_path": "../fixtures_cache/frame-id-gray-vfr-v1.mkv",
+  "sha256": "99df65662d6b63f3313f2bc4fa54d216a81d134a85b3ebe9020b7310459e155e",
+  "size_bytes": 119137,
+  "spec": {
+    "width": 64,
+    "height": 64,
+    "fps": [
+      30,
+      1
+    ],
+    "frames": 180,
+    "timing_mode": "vfr",
+    "container": "matroska",
+    "codec": "ffv1",
+    "pixel_format": "gray",
+    "pts_time_base": [
+      1,
+      1000
+    ],
+    "pts_rounding": "half_away_from_zero"
+  },
+  "stream_metadata": {
+    "codec_name": "ffv1",
+    "width": 64,
+    "height": 64,
+    "pix_fmt": "gray",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "time_base": "1/1000"
+  },
+  "tool_info": {
+    "ffmpeg_path": "/opt/homebrew/bin/ffmpeg",
+    "ffmpeg_version": "ffmpeg version 8.1.2 Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffprobe_path": "/opt/homebrew/bin/ffprobe",
+    "ffprobe_version": "ffprobe version 8.1.2 Copyright (c) 2007-2026 the FFmpeg developers",
+    "shared_dependency_note": "Fixture encoding and round-trip inspection use FFmpeg/FFprobe; independent pixel/PTS math is computed in Python."
+  },
+  "roundtrip_verified": true,
+  "verified_frames": 180,
+  "verified_pts_max_delta_ticks": 0
+}

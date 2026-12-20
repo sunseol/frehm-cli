@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/b04_plan.schema.json",
+  "title": "VEB B04 Korean Subtitle Rendering Plan v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_kind",
+    "id",
+    "layer",
+    "fixture_id",
+    "project_id",
+    "seed",
+    "input",
+    "font",
+    "ops",
+    "output",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "scenario_kind": { "const": "b04" },
+    "id": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{1,63}$" },
+    "layer": { "enum": ["L1", "L2", "L3"] },
+    "fixture_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "project_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width", "height", "fps", "frames", "pixel_format",
+        "color_primaries", "color_trc", "colorspace", "color_range", "sar", "audio"
+      ],
+      "properties": {
+        "width": { "type": "integer", "minimum": 128, "maximum": 3840 },
+        "height": { "type": "integer", "minimum": 128, "maximum": 2160 },
+        "fps": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "integer", "minimum": 1 },
+            { "type": "integer", "minimum": 1 }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "frames": { "type": "integer", "minimum": 6, "maximum": 100000 },
+        "pixel_format": { "const": "yuv420p" },
+        "color_primaries": { "const": "bt709" },
+        "color_trc": { "const": "bt709" },
+        "colorspace": { "const": "bt709" },
+        "color_range": { "const": "tv" },
+        "sar": { "const": "1:1" },
+        "audio": { "const": false }
+      }
+    },
+    "font": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "family", "scale", "char_spacing", "line_spacing", "normalization"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "family": { "type": "string", "minLength": 1 },
+        "scale": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "char_spacing": { "type": "integer", "minimum": 0, "maximum": 16 },
+        "line_spacing": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "normalization": { "const": "NFC" }
+      }
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "encoder", "preset", "crf", "gop", "bframes", "threads", "events"],
+        "properties": {
+          "op": { "const": "subtitle_render" },
+          "encoder": { "enum": ["libx264", "ffv1"] },
+          "preset": { "enum": ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow"] },
+          "crf": { "type": "integer", "minimum": 0, "maximum": 51 },
+          "gop": { "type": "integer", "minimum": 1, "maximum": 600 },
+          "bframes": { "type": "integer", "minimum": 0, "maximum": 8 },
+          "threads": { "type": "integer", "minimum": 1, "maximum": 64 },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "text", "start_frame", "end_frame", "x", "y", "fg_rgb"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$" },
+                "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+                "start_frame": { "type": "integer", "minimum": 0 },
+                "end_frame": { "type": "integer", "minimum": 1 },
+                "x": { "type": "integer", "minimum": 0 },
+                "y": { "type": "integer", "minimum": 0 },
+                "fg_rgb": {
+                  "type": "array",
+                  "prefixItems": [
+                    { "type": "integer", "minimum": 0, "maximum": 255 },
+                    { "type": "integer", "minimum": 0, "maximum": 255 },
+                    { "type": "integer", "minimum": 0, "maximum": 255 }
+                  ],
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "container", "codec", "pixel_format",
+        "color_primaries", "color_trc", "colorspace", "color_range",
+        "sar", "audio", "video_stream_count", "allow_attached_pic"
+      ],
+      "properties": {
+        "container": { "enum": ["mp4", "mkv"] },
+        "codec": { "enum": ["h264", "ffv1"] },
+        "pixel_format": { "const": "yuv420p" },
+        "color_primaries": { "const": "bt709" },
+        "color_trc": { "const": "bt709" },
+        "colorspace": { "const": "bt709" },
+        "color_range": { "const": "tv" },
+        "sar": { "const": "1:1" },
+        "audio": { "const": false },
+        "video_stream_count": { "const": 1 },
+        "allow_attached_pic": { "type": "boolean" }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count", "subtitle_count", "pts_origin", "pts_rounding",
+        "pts_tolerance_ticks", "end_time_tolerance_ticks",
+        "timing_tolerance_frames", "position_tolerance_px",
+        "min_char_iou", "min_font_iou"
+      ],
+      "properties": {
+        "count": { "type": "integer", "minimum": 1 },
+        "subtitle_count": { "type": "integer", "minimum": 1 },
+        "pts_origin": { "type": "integer", "minimum": 0 },
+        "pts_rounding": { "const": "half_away_from_zero" },
+        "pts_tolerance_ticks": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "end_time_tolerance_ticks": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "timing_tolerance_frames": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "position_tolerance_px": { "type": "integer", "minimum": 0, "maximum": 16 },
+        "min_char_iou": { "type": "number", "minimum": 0.1, "maximum": 1.0 },
+        "min_font_iou": { "type": "number", "minimum": 0.1, "maximum": 1.0 }
+      }
+    },
+    "timeout_s": { "type": "number", "minimum": 1.0, "maximum": 3600.0 },
+    "required": { "type": "boolean" }
+  }
+}

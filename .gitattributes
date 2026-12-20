@@ -1,0 +1,16 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+Dockerfile text eol=lf
+LICENSE text eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+
+# Keep historical benchmark run records out of source archives.
+/reports/pilot.html export-ignore
+/reports/pilot.md export-ignore

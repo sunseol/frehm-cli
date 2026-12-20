@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/b12_plan.schema.json",
+  "title": "VEB B12 10-Step AI Sequential Editing Benchmark Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_kind",
+    "id",
+    "layer",
+    "fixture_id",
+    "project_id",
+    "seed",
+    "input",
+    "font",
+    "ops",
+    "output",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "scenario_kind": { "type": "string", "const": "b12" },
+    "id": { "type": "string", "minLength": 1 },
+    "layer": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+    "fixture_id": { "type": "string", "minLength": 1 },
+    "project_id": { "type": "string", "minLength": 1 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps", "frames", "bg_rgb", "sample_rate"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 320, "maximum": 1920 },
+        "height": { "type": "integer", "minimum": 180, "maximum": 1080 },
+        "fps": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } },
+        "frames": { "type": "integer", "minimum": 60, "maximum": 600 },
+        "bg_rgb": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "integer", "minimum": 0, "maximum": 255 } },
+        "sample_rate": { "type": "integer", "enum": [44100, 48000] }
+      }
+    },
+    "font": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "scale", "char_spacing", "line_spacing", "normalization"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "scale": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "char_spacing": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "line_spacing": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "normalization": { "type": "string", "enum": ["NFC", "NFD"] }
+      }
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "steps"],
+        "properties": {
+          "op": { "type": "string", "const": "ai_sequential_edits_10" },
+          "steps": {
+            "type": "array",
+            "minItems": 10,
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["step_index", "instruction", "action", "params", "expected_assertions"],
+              "properties": {
+                "step_index": { "type": "integer", "minimum": 1, "maximum": 10 },
+                "instruction": { "type": "string", "minLength": 1 },
+                "action": { "type": "string", "minLength": 1 },
+                "params": { "type": "object" },
+                "expected_assertions": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["container", "codec", "pixel_format", "audio"],
+      "properties": {
+        "container": { "type": "string", "const": "mp4" },
+        "codec": { "type": "string", "const": "h264" },
+        "pixel_format": { "type": "string", "const": "yuv420p" },
+        "audio": { "type": "boolean", "const": true }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "final_frames",
+        "max_failed_steps",
+        "max_human_interventions",
+        "forbid_external_api",
+        "max_patch_yuv_delta"
+      ],
+      "properties": {
+        "final_frames": { "type": "integer", "minimum": 30 },
+        "max_failed_steps": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "max_human_interventions": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "forbid_external_api": { "type": "boolean", "const": true },
+        "max_patch_yuv_delta": { "type": "number", "minimum": 1.0, "maximum": 20.0 }
+      }
+    },
+    "timeout_s": { "type": "integer", "minimum": 30, "maximum": 600 },
+    "required": { "type": "boolean" }
+  }
+}

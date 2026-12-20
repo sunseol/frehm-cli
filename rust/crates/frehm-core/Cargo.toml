@@ -1,0 +1,10 @@
+[package]
+name = "frehm-core"
+version = "0.1.0-beta.1"
+edition = "2021"
+license-file = "../../../LICENSE"
+publish = false
+rust-version = "1.85"
+description = "Frehm standalone Rust video editing engine core (zero external crates, zero Python dependency)"
+
+[dependencies]

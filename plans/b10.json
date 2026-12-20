@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "scenario_kind": "b10",
+  "id": "B10",
+  "layer": "L1",
+  "fixture_id": "b10-stability-640x360-30f-v1",
+  "project_id": "veb-synthetic-b10-repeat-stability",
+  "seed": 20261300,
+  "ops": [
+    {
+      "op": "stability_repeat_suite",
+      "same_input_repeats": 8,
+      "diverse_project_repeats": 8,
+      "frames_per_job": 30,
+      "width": 640,
+      "height": 360,
+      "max_total_duration_s": 120.0,
+      "max_per_iter_rss_mb": 1024.0
+    }
+  ],
+  "output": {
+    "container": "mp4",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio": false
+  },
+  "expect": {
+    "max_failure_rate": 0.0,
+    "max_rss_slope_mb_per_iter": 15.0,
+    "require_same_input_determinism": true
+  },
+  "timeout_s": 180,
+  "required": true
+}

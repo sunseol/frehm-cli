@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/paired_plan.schema.json",
+  "title": "VEB Paired Comparison Plan Schema v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_type",
+    "id",
+    "comparison_question",
+    "scenario_plan",
+    "baseline",
+    "candidate",
+    "warmup_runs_per_candidate",
+    "pairs",
+    "order_seed",
+    "primary_metric",
+    "delta",
+    "delta_unit",
+    "ci_level",
+    "bootstrap_iterations",
+    "bootstrap_seed",
+    "unmeasured_questions"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "plan_type": { "type": "string", "const": "paired" },
+    "id": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{1,63}$" },
+    "comparison_question": { "type": "string", "minLength": 5 },
+    "scenario_plan": { "type": "string", "minLength": 1 },
+    "baseline": { "$ref": "#/$defs/armSpec" },
+    "candidate": { "$ref": "#/$defs/armSpec" },
+    "warmup_runs_per_candidate": { "type": "integer", "minimum": 0, "maximum": 20 },
+    "pairs": { "type": "integer", "minimum": 2, "maximum": 1000 },
+    "order_seed": { "type": "integer" },
+    "primary_metric": { "type": "string", "enum": ["export_ns", "total_workflow_ns"] },
+    "delta": { "type": "number", "minimum": 0 },
+    "delta_unit": { "type": "string", "enum": ["ns", "ms", "s"] },
+    "ci_level": { "type": "number", "minimum": 0.5, "exclusiveMaximum": 1.0 },
+    "bootstrap_iterations": { "type": "integer", "minimum": 100, "maximum": 100000 },
+    "bootstrap_seed": { "type": "integer" },
+    "analysis_purpose": {
+      "type": "string",
+      "enum": ["official_comparison", "single_project_repeatability_pilot", "exploratory"]
+    },
+    "target_population": { "type": "string", "minLength": 1 },
+    "project_independence_basis": { "type": "string", "minLength": 1 },
+    "sample_size_rationale": { "type": "string", "minLength": 1 },
+    "min_valid_pairs": { "type": "integer", "minimum": 1 },
+    "min_independent_projects": { "type": "integer", "minimum": 1 },
+    "max_missing_pair_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "required_pass_rate": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "generalization_scope": { "type": "string", "minLength": 1 },
+    "independence_verified": { "type": "boolean" },
+    "representativeness_verified": { "type": "boolean" },
+    "unmeasured_questions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "armSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "engine", "instrumentation_mode", "cache_mode"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "engine": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "instrumentation_mode": { "type": "string", "enum": ["bare", "profiled"] },
+        "cache_mode": { "type": "string", "enum": ["cold", "warm", "reused", "edited"] }
+      }
+    }
+  }
+}

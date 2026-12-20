@@ -1,0 +1,1374 @@
+{
+  "schema_version": "1.0",
+  "scenario_kind": "b04",
+  "id": "B04",
+  "layer": "L1",
+  "fixture_id": "b04-hangul-subtitles-100-640x360-600f-v1",
+  "project_id": "veb-synthetic-b04-hangul-100",
+  "seed": 20261240,
+  "input": {
+    "width": 640,
+    "height": 360,
+    "fps": [
+      30,
+      1
+    ],
+    "frames": 600,
+    "pixel_format": "yuv420p",
+    "color_primaries": "bt709",
+    "color_trc": "bt709",
+    "colorspace": "bt709",
+    "color_range": "tv",
+    "sar": "1:1",
+    "audio": false
+  },
+  "font": {
+    "path": "assets/fonts/veb_hangul_gothic_v1.json",
+    "sha256": "fa03e43b4f32699a69c4ed7af42203457d1a0f290ae9f661ed1c5eb454246715",
+    "family": "VEB Hangul Gothic",
+    "scale": 1,
+    "char_spacing": 2,
+    "line_spacing": 4,
+    "normalization": "NFC"
+  },
+  "ops": [
+    {
+      "op": "subtitle_render",
+      "encoder": "libx264",
+      "preset": "medium",
+      "crf": 23,
+      "gop": 60,
+      "bframes": 2,
+      "threads": 4,
+      "events": [
+        {
+          "id": "SUB_001",
+          "text": "가격 10,000원",
+          "start_frame": 1,
+          "end_frame": 5,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_002",
+          "text": "할인 25% 적용 02",
+          "start_frame": 7,
+          "end_frame": 11,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_003",
+          "text": "무료 배송 안내 03",
+          "start_frame": 13,
+          "end_frame": 17,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_004",
+          "text": "한글 자막 검수 04",
+          "start_frame": 19,
+          "end_frame": 23,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_005",
+          "text": "영상 품질 확인 05",
+          "start_frame": 25,
+          "end_frame": 29,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_006",
+          "text": "초당 프레임 측정 06",
+          "start_frame": 31,
+          "end_frame": 35,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_007",
+          "text": "색상 범위 고정 07",
+          "start_frame": 37,
+          "end_frame": 41,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_008",
+          "text": "오디오 싱크 점검 08",
+          "start_frame": 43,
+          "end_frame": 47,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_009",
+          "text": "글꼴 해시 검증 09",
+          "start_frame": 49,
+          "end_frame": 53,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_010",
+          "text": "자동화 시험 완료 10\n다음 단계 진행",
+          "start_frame": 55,
+          "end_frame": 59,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_011",
+          "text": "가격 10,000원 11",
+          "start_frame": 61,
+          "end_frame": 65,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_012",
+          "text": "할인 25% 적용 12",
+          "start_frame": 67,
+          "end_frame": 71,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_013",
+          "text": "무료 배송 안내 13",
+          "start_frame": 73,
+          "end_frame": 77,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_014",
+          "text": "한글 자막 검수 14",
+          "start_frame": 79,
+          "end_frame": 83,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_015",
+          "text": "영상 품질 확인 15",
+          "start_frame": 85,
+          "end_frame": 89,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_016",
+          "text": "초당 프레임 측정 16",
+          "start_frame": 91,
+          "end_frame": 95,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_017",
+          "text": "색상 범위 고정 17",
+          "start_frame": 97,
+          "end_frame": 101,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_018",
+          "text": "오디오 싱크 점검 18",
+          "start_frame": 103,
+          "end_frame": 107,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_019",
+          "text": "글꼴 해시 검증 19",
+          "start_frame": 109,
+          "end_frame": 113,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_020",
+          "text": "자동화 시험 완료 20\n다음 단계 진행",
+          "start_frame": 115,
+          "end_frame": 119,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_021",
+          "text": "가격 10,000원 21",
+          "start_frame": 121,
+          "end_frame": 125,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_022",
+          "text": "할인 25% 적용 22",
+          "start_frame": 127,
+          "end_frame": 131,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_023",
+          "text": "무료 배송 안내 23",
+          "start_frame": 133,
+          "end_frame": 137,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_024",
+          "text": "한글 자막 검수 24",
+          "start_frame": 139,
+          "end_frame": 143,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_025",
+          "text": "영상 품질 확인 25",
+          "start_frame": 145,
+          "end_frame": 149,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_026",
+          "text": "초당 프레임 측정 26",
+          "start_frame": 151,
+          "end_frame": 155,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_027",
+          "text": "색상 범위 고정 27",
+          "start_frame": 157,
+          "end_frame": 161,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_028",
+          "text": "오디오 싱크 점검 28",
+          "start_frame": 163,
+          "end_frame": 167,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_029",
+          "text": "글꼴 해시 검증 29",
+          "start_frame": 169,
+          "end_frame": 173,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_030",
+          "text": "자동화 시험 완료 30\n다음 단계 진행",
+          "start_frame": 175,
+          "end_frame": 179,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_031",
+          "text": "가격 10,000원 31",
+          "start_frame": 181,
+          "end_frame": 185,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_032",
+          "text": "할인 25% 적용 32",
+          "start_frame": 187,
+          "end_frame": 191,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_033",
+          "text": "무료 배송 안내 33",
+          "start_frame": 193,
+          "end_frame": 197,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_034",
+          "text": "한글 자막 검수 34",
+          "start_frame": 199,
+          "end_frame": 203,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_035",
+          "text": "영상 품질 확인 35",
+          "start_frame": 205,
+          "end_frame": 209,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_036",
+          "text": "초당 프레임 측정 36",
+          "start_frame": 211,
+          "end_frame": 215,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_037",
+          "text": "색상 범위 고정 37",
+          "start_frame": 217,
+          "end_frame": 221,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_038",
+          "text": "오디오 싱크 점검 38",
+          "start_frame": 223,
+          "end_frame": 227,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_039",
+          "text": "글꼴 해시 검증 39",
+          "start_frame": 229,
+          "end_frame": 233,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_040",
+          "text": "자동화 시험 완료 40\n다음 단계 진행",
+          "start_frame": 235,
+          "end_frame": 239,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_041",
+          "text": "가격 10,000원 41",
+          "start_frame": 241,
+          "end_frame": 245,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_042",
+          "text": "할인 25% 적용 42",
+          "start_frame": 247,
+          "end_frame": 251,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_043",
+          "text": "무료 배송 안내 43",
+          "start_frame": 253,
+          "end_frame": 257,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_044",
+          "text": "한글 자막 검수 44",
+          "start_frame": 259,
+          "end_frame": 263,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_045",
+          "text": "영상 품질 확인 45",
+          "start_frame": 265,
+          "end_frame": 269,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_046",
+          "text": "초당 프레임 측정 46",
+          "start_frame": 271,
+          "end_frame": 275,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_047",
+          "text": "색상 범위 고정 47",
+          "start_frame": 277,
+          "end_frame": 281,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_048",
+          "text": "오디오 싱크 점검 48",
+          "start_frame": 283,
+          "end_frame": 287,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_049",
+          "text": "글꼴 해시 검증 49",
+          "start_frame": 289,
+          "end_frame": 293,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_050",
+          "text": "자동화 시험 완료 50\n다음 단계 진행",
+          "start_frame": 295,
+          "end_frame": 299,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_051",
+          "text": "가격 10,000원 51",
+          "start_frame": 301,
+          "end_frame": 305,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_052",
+          "text": "할인 25% 적용 52",
+          "start_frame": 307,
+          "end_frame": 311,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_053",
+          "text": "무료 배송 안내 53",
+          "start_frame": 313,
+          "end_frame": 317,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_054",
+          "text": "한글 자막 검수 54",
+          "start_frame": 319,
+          "end_frame": 323,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_055",
+          "text": "영상 품질 확인 55",
+          "start_frame": 325,
+          "end_frame": 329,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_056",
+          "text": "초당 프레임 측정 56",
+          "start_frame": 331,
+          "end_frame": 335,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_057",
+          "text": "색상 범위 고정 57",
+          "start_frame": 337,
+          "end_frame": 341,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_058",
+          "text": "오디오 싱크 점검 58",
+          "start_frame": 343,
+          "end_frame": 347,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_059",
+          "text": "글꼴 해시 검증 59",
+          "start_frame": 349,
+          "end_frame": 353,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_060",
+          "text": "자동화 시험 완료 60\n다음 단계 진행",
+          "start_frame": 355,
+          "end_frame": 359,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_061",
+          "text": "가격 10,000원 61",
+          "start_frame": 361,
+          "end_frame": 365,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_062",
+          "text": "할인 25% 적용 62",
+          "start_frame": 367,
+          "end_frame": 371,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_063",
+          "text": "무료 배송 안내 63",
+          "start_frame": 373,
+          "end_frame": 377,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_064",
+          "text": "한글 자막 검수 64",
+          "start_frame": 379,
+          "end_frame": 383,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_065",
+          "text": "영상 품질 확인 65",
+          "start_frame": 385,
+          "end_frame": 389,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_066",
+          "text": "초당 프레임 측정 66",
+          "start_frame": 391,
+          "end_frame": 395,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_067",
+          "text": "색상 범위 고정 67",
+          "start_frame": 397,
+          "end_frame": 401,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_068",
+          "text": "오디오 싱크 점검 68",
+          "start_frame": 403,
+          "end_frame": 407,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_069",
+          "text": "글꼴 해시 검증 69",
+          "start_frame": 409,
+          "end_frame": 413,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_070",
+          "text": "자동화 시험 완료 70\n다음 단계 진행",
+          "start_frame": 415,
+          "end_frame": 419,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_071",
+          "text": "가격 10,000원 71",
+          "start_frame": 421,
+          "end_frame": 425,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_072",
+          "text": "할인 25% 적용 72",
+          "start_frame": 427,
+          "end_frame": 431,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_073",
+          "text": "무료 배송 안내 73",
+          "start_frame": 433,
+          "end_frame": 437,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_074",
+          "text": "한글 자막 검수 74",
+          "start_frame": 439,
+          "end_frame": 443,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_075",
+          "text": "영상 품질 확인 75",
+          "start_frame": 445,
+          "end_frame": 449,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_076",
+          "text": "초당 프레임 측정 76",
+          "start_frame": 451,
+          "end_frame": 455,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_077",
+          "text": "색상 범위 고정 77",
+          "start_frame": 457,
+          "end_frame": 461,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_078",
+          "text": "오디오 싱크 점검 78",
+          "start_frame": 463,
+          "end_frame": 467,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_079",
+          "text": "글꼴 해시 검증 79",
+          "start_frame": 469,
+          "end_frame": 473,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_080",
+          "text": "자동화 시험 완료 80\n다음 단계 진행",
+          "start_frame": 475,
+          "end_frame": 479,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_081",
+          "text": "가격 10,000원 81",
+          "start_frame": 481,
+          "end_frame": 485,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_082",
+          "text": "할인 25% 적용 82",
+          "start_frame": 487,
+          "end_frame": 491,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_083",
+          "text": "무료 배송 안내 83",
+          "start_frame": 493,
+          "end_frame": 497,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_084",
+          "text": "한글 자막 검수 84",
+          "start_frame": 499,
+          "end_frame": 503,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_085",
+          "text": "영상 품질 확인 85",
+          "start_frame": 505,
+          "end_frame": 509,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_086",
+          "text": "초당 프레임 측정 86",
+          "start_frame": 511,
+          "end_frame": 515,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_087",
+          "text": "색상 범위 고정 87",
+          "start_frame": 517,
+          "end_frame": 521,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_088",
+          "text": "오디오 싱크 점검 88",
+          "start_frame": 523,
+          "end_frame": 527,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_089",
+          "text": "글꼴 해시 검증 89",
+          "start_frame": 529,
+          "end_frame": 533,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_090",
+          "text": "자동화 시험 완료 90\n다음 단계 진행",
+          "start_frame": 535,
+          "end_frame": 539,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_091",
+          "text": "가격 10,000원 91",
+          "start_frame": 541,
+          "end_frame": 545,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_092",
+          "text": "할인 25% 적용 92",
+          "start_frame": 547,
+          "end_frame": 551,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_093",
+          "text": "무료 배송 안내 93",
+          "start_frame": 553,
+          "end_frame": 557,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_094",
+          "text": "한글 자막 검수 94",
+          "start_frame": 559,
+          "end_frame": 563,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_095",
+          "text": "영상 품질 확인 95",
+          "start_frame": 565,
+          "end_frame": 569,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_096",
+          "text": "초당 프레임 측정 96",
+          "start_frame": 571,
+          "end_frame": 575,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_097",
+          "text": "색상 범위 고정 97",
+          "start_frame": 577,
+          "end_frame": 581,
+          "x": 48,
+          "y": 280,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_098",
+          "text": "오디오 싱크 점검 98",
+          "start_frame": 583,
+          "end_frame": 587,
+          "x": 120,
+          "y": 260,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_099",
+          "text": "글꼴 해시 검증 99",
+          "start_frame": 589,
+          "end_frame": 593,
+          "x": 64,
+          "y": 48,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "SUB_100",
+          "text": "자동화 시험 완료 100\n다음 단계 진행",
+          "start_frame": 595,
+          "end_frame": 599,
+          "x": 96,
+          "y": 220,
+          "fg_rgb": [
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    }
+  ],
+  "output": {
+    "container": "mp4",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "color_primaries": "bt709",
+    "color_trc": "bt709",
+    "colorspace": "bt709",
+    "color_range": "tv",
+    "sar": "1:1",
+    "audio": false,
+    "video_stream_count": 1,
+    "allow_attached_pic": false
+  },
+  "expect": {
+    "count": 600,
+    "subtitle_count": 100,
+    "pts_origin": 0,
+    "pts_rounding": "half_away_from_zero",
+    "pts_tolerance_ticks": 1,
+    "end_time_tolerance_ticks": 1,
+    "timing_tolerance_frames": 0,
+    "position_tolerance_px": 1,
+    "min_char_iou": 0.72,
+    "min_font_iou": 0.78
+  },
+  "timeout_s": 180,
+  "required": true
+}

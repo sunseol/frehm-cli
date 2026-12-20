@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veb.local/schemas/b03_plan.schema.json",
+  "title": "VEB B03 Multi-Clip Concatenation Plan Schema v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_kind",
+    "id",
+    "layer",
+    "fixture_id",
+    "project_id",
+    "seed",
+    "timing_mode",
+    "clips",
+    "ops",
+    "output",
+    "expect",
+    "timeout_s",
+    "required"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "scenario_kind": { "type": "string", "const": "b03" },
+    "id": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{1,63}$" },
+    "layer": { "type": "string", "enum": ["L0", "L1", "L2", "L3", "L4", "L5"] },
+    "fixture_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "project_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "timing_mode": { "type": "string", "enum": ["cfr", "vfr"] },
+    "strict_input_compatibility": { "type": "boolean" },
+    "input_video": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps", "pixel_format"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 2, "multipleOf": 2 },
+        "height": { "type": "integer", "minimum": 2, "multipleOf": 2 },
+        "fps": { "$ref": "#/$defs/positiveRational" },
+        "pixel_format": { "type": "string", "enum": ["gray", "yuv420p"] }
+      }
+    },
+    "audio_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codec", "sample_rate", "channels", "samples_per_frame", "pulse_samples", "pulse_step_amplitude"],
+      "properties": {
+        "codec": { "type": "string", "enum": ["pcm_s16le"] },
+        "sample_rate": { "type": "integer", "minimum": 8000 },
+        "channels": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "samples_per_frame": { "type": "integer", "minimum": 1 },
+        "pulse_samples": { "type": "integer", "minimum": 1 },
+        "pulse_step_amplitude": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "clips": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["clip_id", "frames"],
+        "properties": {
+          "clip_id": { "type": "integer", "minimum": 0, "maximum": 65535 },
+          "frames": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "filename": { "type": "string", "minLength": 1 },
+          "width": { "type": "integer", "minimum": 2 },
+          "height": { "type": "integer", "minimum": 2 },
+          "pixel_format": { "type": "string", "enum": ["gray", "yuv420p"] },
+          "sample_rate": { "type": "integer", "minimum": 8000 },
+          "vfr_durations_ticks": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "integer", "minimum": 1 }
+          },
+          "vfr_phase": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "order"],
+        "properties": {
+          "op": { "type": "string", "const": "concat" },
+          "order": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "integer", "minimum": 0, "maximum": 65535 }
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["container", "codec", "pixel_format", "audio"],
+      "properties": {
+        "container": { "type": "string", "enum": ["matroska"] },
+        "codec": { "type": "string", "enum": ["ffv1"] },
+        "pixel_format": { "type": "string", "enum": ["gray"] },
+        "audio": { "type": "boolean" },
+        "audio_codec": { "type": "string", "enum": ["pcm_s16le"] },
+        "video_stream_count": { "type": "integer", "minimum": 1 },
+        "allow_attached_pic": { "type": "boolean" }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_frames",
+        "pts_origin",
+        "pts_time_base",
+        "pts_rounding",
+        "pts_tolerance_ticks",
+        "end_time_tolerance_ticks",
+        "pixel_error"
+      ],
+      "properties": {
+        "total_frames": { "type": "integer", "minimum": 2 },
+        "pts_origin": { "type": "integer", "minimum": 0 },
+        "pts_time_base": { "$ref": "#/$defs/positiveRational" },
+        "pts_rounding": {
+          "type": "string",
+          "enum": ["half_away_from_zero", "half_even", "floor", "ceil", "trunc"]
+        },
+        "pts_tolerance_ticks": { "type": "integer", "minimum": 0 },
+        "end_time_tolerance_ticks": { "type": "integer", "minimum": 0 },
+        "pixel_error": { "type": "integer", "minimum": 0 },
+        "total_audio_samples": { "type": "integer", "minimum": 1 },
+        "audio_pcm_tolerance": { "type": "integer", "minimum": 0 },
+        "audio_pts_tolerance_ticks": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "timeout_s": { "type": "number", "exclusiveMinimum": 0 },
+    "required": { "type": "boolean" }
+  },
+  "$defs": {
+    "positiveRational": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "integer", "minimum": 1 }
+      ],
+      "items": false
+    }
+  }
+}

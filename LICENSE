@@ -1,0 +1,59 @@
+Frehm Source-Available License 1.0
+
+1. Scope
+
+The copyright holders grant these permissions for their contributions to
+Frehm. "Software" means Frehm source and object code, scripts, documentation
+and embedded resources, including modifications of those materials. Materials
+with separate licenses keep their own terms.
+
+2. Permission to use and share the Software
+
+Subject to these terms, anyone may obtain, study, run, copy, modify and
+redistribute the Software, including modified versions, worldwide and
+without a fee, for noncommercial purposes. Keep this license and applicable
+copyright notices with copies of the Software, identify modifications and
+do not remove the rights or restrictions in this license from covered code.
+
+3. Creative work and outputs
+
+Anyone, including a business, may run and adapt the Software as a tool
+to create, edit, automate and deliver media for any purpose, including
+commercial work. This includes paid client projects, advertising, sales,
+internal production pipelines and monetized channels.
+
+You may use, modify, publish, license, sell and otherwise exploit your
+outputs without a fee, credit or source disclosure to Frehm. Outputs include
+rendered video, images, audio, captions and user-created project data. The
+same permission applies to Frehm's own generated sample media. Rendering
+text with the bundled font does not subject the output to this license.
+
+These permissions do not cover Software included in an output, such as
+embedded executable code or a reusable copy of a font. You remain responsible
+for rights in third-party inputs and other third-party materials.
+
+4. Commercial exploitation of the Software
+
+Except as permitted in section 3, commercial use of the Software requires
+separate permission from the relevant copyright holders. In particular,
+you may not sell, rent or commercially sublicense the Software, incorporate
+it into a commercial software product, or offer its functionality to others
+as part of a commercial service such as an editing API, hosted editor or
+paid plugin. This applies to modified versions and to access bundled with
+another commercial offering. A customer paying for a finished video is
+permitted under section 3. A customer paying to operate the editing engine
+is a commercial use of the Software.
+
+5. Limits
+
+These terms grant no rights in third-party software, trademarks or content.
+They do not restrict rights you have under applicable law or a separate
+license. In particular, they do not restrict modification, replacement or
+reverse engineering of linked libraries where their licenses permit it.
+Permissions under this license apply only while you comply with its terms.
+
+To the extent permitted by law, the Software is provided as is, without
+warranty of any kind, including merchantability, fitness for a particular
+purpose or non-infringement. To the extent permitted by law, the copyright
+holders and contributors are not liable for claims or damages arising from
+the Software or its use.

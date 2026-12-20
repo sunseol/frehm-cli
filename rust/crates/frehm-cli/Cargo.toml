@@ -1,0 +1,15 @@
+[package]
+name = "frehm-cli"
+version = "0.1.0-beta.1"
+edition = "2021"
+license-file = "../../../LICENSE"
+publish = false
+rust-version = "1.85"
+description = "Frehm standalone Rust CLI binary"
+
+[[bin]]
+name = "frehm"
+path = "src/main.rs"
+
+[dependencies]
+frehm-core = { path = "../frehm-core" }

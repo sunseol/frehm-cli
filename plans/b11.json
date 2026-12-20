@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "scenario_kind": "b11",
+  "id": "B11",
+  "layer": "L1",
+  "fixture_id": "b11-kill-recovery-1280x720-120f-v1",
+  "project_id": "veb-synthetic-b11-isolated-kill-recovery",
+  "seed": 20261310,
+  "ops": [
+    {
+      "op": "isolated_kill_recovery",
+      "width": 1280,
+      "height": 720,
+      "frames": 120,
+      "kill_signal": "SIGKILL",
+      "kill_after_ms": 120,
+      "preset": "slow"
+    }
+  ],
+  "output": {
+    "container": "mp4",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio": false
+  },
+  "expect": {
+    "max_orphan_processes": 0,
+    "forbid_corrupt_final_publish": true,
+    "max_residual_temp_after_cleanup": 0,
+    "require_baseline_pixel_match": true
+  },
+  "timeout_s": 180,
+  "required": true
+}
