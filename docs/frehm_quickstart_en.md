@@ -6,17 +6,31 @@
 
 ## Install with one command
 
+### Homebrew on Apple Silicon
+
+With Homebrew and Xcode Command Line Tools on macOS 12 or later, run this command. The [formula](https://github.com/sunseol/homebrew-tap) installs FFmpeg for you.
+
+```sh
+brew install sunseol/tap/frehm
+```
+
+Skip ahead to **Create your first video**. Use `brew upgrade sunseol/tap/frehm` to update or `brew uninstall sunseol/tap/frehm` to remove it. When switching from another installation, check `type -a frehm` to see which copy runs first.
+
+### Script for Ubuntu, Debian or macOS
+
 Use Bash or Zsh with `curl`. On macOS, start with Homebrew and Xcode Command Line Tools. On Ubuntu or Debian, use a system with `apt`. No checkout is required.
 
 ```sh
 (set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
 ```
 
-The [installer](../install.sh) verifies the pinned source archive with SHA-256 and builds locally. The first build can take a few minutes.
+The [installer](../install.sh) checks the pinned source and any [prebuilt core](https://github.com/sunseol/homebrew-tap/releases) with SHA-256. On Apple Silicon (macOS 12+) and glibc Linux (x86_64 or ARM64), a C compiler links the core with local FFmpeg libraries. You can skip installing Rust. Other hosts build from source.
 
-- `--setup` installs missing Rust 1.85+, C compiler and FFmpeg build tools. Linux may prompt for `sudo` and use the distribution's `rustup` package when its Rust compiler is too old.
+- `--setup` installs missing C and FFmpeg build tools. It installs Rust 1.85+ and Cargo only for source builds. Linux may prompt for `sudo`.
 - The binary lives at `~/.local/frehm/bin/frehm`. The final `export` activates it immediately. Setup adds a PATH line once for future Bash or Zsh sessions. If your shell profile is a symlink, add the printed PATH line yourself.
-- To manage packages and profiles yourself, prepare the tools first and replace `--setup` with `--install`.
+- To manage packages and profiles yourself, prepare the tools first and replace `--setup` with `--install`. Use `--source` to build the entire CLI with your existing Rust and Cargo installation.
+
+### Create your first video
 
 ```sh
 frehm --version
@@ -27,7 +41,7 @@ Open `frehm_demo/demo_final.mp4`. Continue with the subtitle query in section 1.
 
 ### Update or uninstall
 
-Repeat the install command to update to the pinned version. An intact installation of that version skips rebuilding. This command removes managed files while preserving projects, backups and system packages.
+For a script installation, repeat the install command to update to the pinned version. An intact installation skips rebuilding. The following command removes files managed by the script and preserves projects, backups and system packages.
 
 ```sh
 (set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --uninstall)

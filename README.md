@@ -14,13 +14,21 @@ Frehm으로 만든 영상은 유료 납품, 광고, 판매, 수익화에 자유�
 
 ## 한 줄 설치
 
-macOS는 Homebrew와 Xcode 명령줄 도구가 필요합니다. Ubuntu·Debian에서는 `apt`를 사용합니다. Bash 또는 Zsh에서 아래 한 줄을 실행하세요.
+**Apple Silicon Mac**에서 Homebrew와 Xcode 명령줄 도구를 사용한다면 아래 한 줄로 설치하세요.
+
+```sh
+brew install sunseol/tap/frehm
+```
+
+**Ubuntu·Debian 또는 다른 Mac**에서는 Bash나 Zsh에서 다음 명령을 실행하세요. Linux는 `apt`, Mac은 Homebrew와 Xcode 명령줄 도구가 필요합니다.
 
 ```sh
 (set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
 ```
 
-[설치 스크립트](install.sh)가 필요한 Rust와 FFmpeg 도구를 준비하고, 검증한 소스를 로컬에서 빌드합니다. Linux에서는 패키지 설치에 `sudo`가 필요할 수 있습니다. `--setup`은 Bash·Zsh 설정 파일에 PATH 한 줄을 추가합니다.
+Apple Silicon(macOS 12 이상)과 Linux(glibc 기반 x86_64·ARM64)에서는 Rust 설치 없이 [미리 빌드한 코어](https://github.com/sunseol/homebrew-tap/releases)를 로컬 FFmpeg와 연결합니다. 그 외 환경에서는 [설치 스크립트](install.sh)가 소스에서 빌드합니다. `--setup`은 Bash·Zsh 설정에 PATH를 추가하며 Linux에서는 `sudo`가 필요할 수 있습니다.
+
+**첫 영상 만들기**
 
 ```sh
 frehm demo --fast --output-dir ./frehm_demo

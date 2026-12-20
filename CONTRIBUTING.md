@@ -28,4 +28,6 @@ Describe the behavior change, what you verified and any untested platforms. Leav
 
 After the intended product commit passes all checks on public `main`, update `revision` in the root [install.sh](install.sh) and set `archive_sha` to the SHA-256 of its `https://codeload.github.com/sunseol/frehm-cli/tar.gz/<commit>` archive. Verify the extracted files against that commit before changing the hash. A mismatch stops installation. Keep the source pin independent of documentation-only changes.
 
+Build all three cores for that same commit in the [Homebrew tap](https://github.com/sunseol/homebrew-tap). Verify the archives against CI and publish them before updating the formula and the core release URL and SHA-256 values in `install.sh`. Test both installers. A core from another revision or platform must fail before setup.
+
 Run `bash tests/integration/test_source_install.sh` from the checkout. The test needs network access and an existing build toolchain. It exercises an isolated home and verifies a second install offline. The separate `packaging/beta/install.sh` manages ownership checks, backups and removal.
