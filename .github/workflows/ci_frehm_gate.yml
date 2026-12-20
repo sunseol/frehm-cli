@@ -95,15 +95,6 @@ jobs:
           pip install -r requirements.lock
           pip install --no-deps --no-build-isolation -e .
 
-      - name: Reproduce the standalone video edit on the hosted image
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          export FREHM_RUST_BIN="$PWD/rust/target/release/frehm"
-          python -m pytest -o addopts= -q --tb=short tests/integration/test_rust_beta_download_only_e2e.py -k followup10 > "$RUNNER_TEMP/reproduce.log" 2>&1 || {
-            grep -E '^tests/integration/|^E +|^FAILED |^\[' "$RUNNER_TEMP/reproduce.log" | sed "s|$HOME|~|g" | cut -c1-220 | tail -25
-            exit 1
-          }
-
       - name: Run full CI v3 Rust product gate & 13-command CLI parity suite (blocks build on regression)
         run: |
           export PYTEST_ADDOPTS="--tb=short -o cache_dir=$RUNNER_TEMP/pytest-cache"
