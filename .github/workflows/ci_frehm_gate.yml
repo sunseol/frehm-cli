@@ -97,10 +97,14 @@ jobs:
 
       - name: Run full CI v3 Rust product gate & 13-command CLI parity suite (blocks build on regression)
         run: |
+          export PYTEST_ADDOPTS="--tb=short -o cache_dir=$RUNNER_TEMP/pytest-cache"
           python scripts/run_rust_ci_gate.py \
             --rust-bin "$PWD/rust/target/release/frehm" \
             --baseline ci/perf_quality_baseline.json \
             --report-path "$RUNNER_TEMP/rust_ci_gate_report.json" >"$RUNNER_TEMP/rust_ci_gate_report.log" 2>&1 || {
+              if test -s "$RUNNER_TEMP/pytest-cache/v/cache/lastfailed"; then
+                jq -r 'keys[] | select(startswith("tests/integration/test_rust_")) | split("[")[0] | "Failed test: " + .' "$RUNNER_TEMP/pytest-cache/v/cache/lastfailed"
+              fi
               if test -s "$RUNNER_TEMP/rust_ci_gate_report.json"; then
                 jq -r '.violations[].check | select(test("^[a-zA-Z0-9_]+$")) | "Failed check: " + .' "$RUNNER_TEMP/rust_ci_gate_report.json"
               fi
