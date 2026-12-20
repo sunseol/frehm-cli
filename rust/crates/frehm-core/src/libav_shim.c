@@ -462,6 +462,32 @@ int frehm_av_video_decode_next(void *handle, int *has_pts_out, int64_t *pts_out)
     }
 }
 
+/* SIMD converters may write row padding. Keep packed caller buffers exact
+ * and give swscale an aligned AVFrame when rows are not naturally aligned. */
+static int scale_to_packed(struct SwsContext *ctx, const uint8_t *const src[],
+                           const int strides[], int w, int h, enum AVPixelFormat fmt,
+                           uint8_t *dst, size_t capacity) {
+    uint8_t *planes[4] = {0};
+    int lines[4] = {0};
+    int size = av_image_fill_arrays(planes, lines, dst, fmt, w, h, 1);
+    if (size < 0 || (size_t)size > capacity) return -1;
+    if ((lines[0] | lines[1] | lines[2] | lines[3]) % 32 == 0) {
+        return sws_scale(ctx, src, strides, 0, h, planes, lines) == h ? 0 : -1;
+    }
+
+    AVFrame *frame = av_frame_alloc();
+    if (!frame) return -1;
+    frame->format = fmt;
+    frame->width = w;
+    frame->height = h;
+    int ok = av_frame_get_buffer(frame, 64) >= 0 &&
+             sws_scale(ctx, src, strides, 0, h, frame->data, frame->linesize) == h &&
+             av_image_copy_to_buffer(dst, size, (const uint8_t *const *)frame->data,
+                                     frame->linesize, fmt, w, h, 1) == size;
+    av_frame_free(&frame);
+    return ok ? 0 : -1;
+}
+
 /* Convert currently decoded AVFrame into target pixel format buffer and return pointer. */
 const uint8_t *frehm_av_video_convert_current(void *handle, size_t *out_len) {
     FrehmAvVideoDec *r = (FrehmAvVideoDec *)handle;
@@ -521,10 +547,9 @@ const uint8_t *frehm_av_video_convert_current(void *handle, size_t *out_len) {
         sws_setColorspaceDetails(r->sws, sws_getCoefficients(map_av_colorspace_to_sws(spc)), src_range, sws_getCoefficients(SWS_CS_DEFAULT), dst_range, 0, 1 << 16, 1 << 16);
     }
 
-    uint8_t *dst_data[4] = {0};
-    int dst_linesize[4] = {0};
-    av_image_fill_arrays(dst_data, dst_linesize, r->cur_buf, r->dst_av_fmt, r->width, r->height, 1);
-    sws_scale(r->sws, (const uint8_t * const *)f->data, f->linesize, 0, r->height, dst_data, dst_linesize);
+    if (scale_to_packed(r->sws, (const uint8_t *const *)f->data, f->linesize,
+                        r->width, r->height, r->dst_av_fmt, r->cur_buf, r->cur_buf_len) < 0)
+        return NULL;
     return r->cur_buf;
 }
 
@@ -645,13 +670,8 @@ int frehm_av_video_convert_current_yuv420p_bt709(void *handle, uint8_t *dst_buf,
         );
     }
 
-    uint8_t *dst_data[4] = {0};
-    int dst_linesize[4] = {0};
-    if (av_image_fill_arrays(dst_data, dst_linesize, dst_buf, AV_PIX_FMT_YUV420P, r->width, r->height, 1) < 0) {
-        return -1;
-    }
-    int h = sws_scale(r->bt709_sws, (const uint8_t * const *)f->data, f->linesize, 0, r->height, dst_data, dst_linesize);
-    return (h == r->height) ? 1 : -1;
+    return scale_to_packed(r->bt709_sws, (const uint8_t *const *)f->data, f->linesize,
+                           r->width, r->height, AV_PIX_FMT_YUV420P, dst_buf, dst_len) == 0 ? 1 : -1;
 }
 
 /* Convert currently decoded YUV420P AVFrame directly into a newly allocated BT.709 TV
@@ -1829,12 +1849,10 @@ int frehm_av_sws_convert(
     if (!s || !s->sws || !src_buf || !dst_buf || src_len == 0 || dst_len == 0) return -1;
     uint8_t *src_data[4] = {0};
     int src_linesize[4] = {0};
-    uint8_t *dst_data[4] = {0};
-    int dst_linesize[4] = {0};
-    if (av_image_fill_arrays(src_data, src_linesize, src_buf, s->in_fmt, s->width, s->height, 1) < 0) return -1;
-    if (av_image_fill_arrays(dst_data, dst_linesize, dst_buf, s->out_fmt, s->width, s->height, 1) < 0) return -1;
-    int h = sws_scale(s->sws, (const uint8_t * const *)src_data, src_linesize, 0, s->height, dst_data, dst_linesize);
-    return (h == s->height) ? 0 : -1;
+    int size = av_image_fill_arrays(src_data, src_linesize, src_buf, s->in_fmt, s->width, s->height, 1);
+    if (size < 0 || (size_t)size > src_len) return -1;
+    return scale_to_packed(s->sws, (const uint8_t *const *)src_data, src_linesize,
+                           s->width, s->height, s->out_fmt, dst_buf, dst_len);
 }
 
 void frehm_av_sws_close(void *handle) {
