@@ -42,7 +42,7 @@ frehm edit project.json --expected-revision 0 --response-mode delta \
 }
 ```
 
-250프레임 중 **182~243번**에만 자막이 걸쳐 있습니다. 아래 예제에서는 50프레임씩 나눈 다섯 구간 중 마지막 두 구간만 다시 렌더링합니다.
+엔딩 자막은 전체 250프레임 중 **182~243번**에 표시됩니다. 아래 예제에서는 50프레임씩 나눈 다섯 구간 중 마지막 두 구간만 다시 렌더링합니다.
 
 <a id="start"></a>
 
@@ -129,7 +129,7 @@ frehm query project.json --sections clips --track-kind subtitle \
 
 ### 2. 자막 수정하고 한 프레임 확인하기
 
-방금 만든 프로젝트에서 `rev`는 `0`, 자막 ID는 `sub_outro`입니다. 수정 후 `check.png`를 열어 자막을 확인하세요.
+조회 결과의 `rev`를 `--expected-revision`에, 대상 클립의 `id`를 `clip_id`에 넣습니다. 아래 값은 새 데모 기준입니다. 다른 프로젝트에서는 조회한 값을 사용하세요.
 
 ```sh
 frehm edit project.json --expected-revision 0 --response-mode delta \
@@ -142,6 +142,8 @@ frehm edit project.json --expected-revision 0 --response-mode delta \
 frehm preview project.json --frame 210 --scale 1 --output check.png
 ```
 
+`check.png`를 열어 자막을 확인하세요. 같은 편집 명령을 한 번 더 실행하면 버전이 이미 1이므로 Frehm은 `FREHM_E_REVISION_CONFLICT`를 반환하고 프로젝트를 그대로 둡니다.
+
 ### 3. 바뀐 구간만 다시 렌더링하기
 
 ```sh
@@ -149,7 +151,7 @@ frehm render project.json --cache-dir cache --chunk-frames 50 \
   --preset veryfast --crf 18 --output final.mp4 --concise
 ```
 
-`final.mp4`에는 250프레임이 모두 들어갑니다. 같은 캐시와 설정으로 출력한 두 번의 실행 결과를 비교해 보세요.
+`final.mp4`에는 250프레임이 모두 들어갑니다. 출력 파일명만 `again.mp4`로 바꿔 한 번 더 실행하면 캐시 재사용 횟수를 비교할 수 있습니다.
 
 | 같은 프로젝트에서 실행한 작업 | 캐시 재사용 `reused` | 다시 렌더링 `rendered` |
 |---|---:|---:|
@@ -163,10 +165,11 @@ frehm render project.json --cache-dir cache --chunk-frames 50 \
 셸을 실행할 수 있는 에이전트에 프로젝트 경로와 아래 지침을 전달하세요. 영상 편집은 로컬에서 실행됩니다. 외부 모델에 전달할 텍스트나 미리보기는 에이전트에서 선택하세요.
 
 ```text
-1. frehm query로 대상 클립의 ID, 현재 값, 프로젝트 rev를 읽는다.
-2. 대상이 하나로 정해지면 frehm edit에 --expected-revision으로 그 rev를 넘긴다.
+1. frehm query로 필요한 트랙과 프레임만 조회해 ID, 원래 값, rev를 읽는다.
+2. 대상이 하나일 때만 frehm edit --expected-revision에 조회한 rev를 넘긴다.
 3. --response-mode delta로 changed_clips와 dirty_frame_ranges를 확인한다.
-4. FREHM_E_REVISION_CONFLICT가 나오면 다시 조회한다. 대상이 바뀌었다면 멈춘다.
+4. FREHM_E_REVISION_CONFLICT가 나오면 다시 조회한다.
+   대상 ID나 원래 값이 바뀌었다면 멈춘다. 상대 이동은 자동 재시도하지 않는다.
 5. frehm preview로 수정한 프레임을 확인한 뒤 새 파일명으로 렌더링한다.
 ```
 
