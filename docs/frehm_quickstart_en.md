@@ -2,7 +2,38 @@
 
 [한국어 빠른 시작](frehm_quickstart_ko.md) · [README](../README.md) · [Project JSON Spec](frehm_project_format.md)
 
-**Starting from source?** Jump to Path 2 for the local build and Docker examples. Path 1 applies only if you have a complete macOS release package.
+<a id="install"></a>
+
+## Install with one command
+
+Use Bash or Zsh with `curl`. On macOS, start with Homebrew and Xcode Command Line Tools. On Ubuntu or Debian, use a system with `apt`. No checkout is required.
+
+```sh
+(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
+```
+
+The [installer](../install.sh) verifies the pinned source archive with SHA-256 and builds locally. The first build can take a few minutes.
+
+- `--setup` installs missing Rust 1.85+, C compiler and FFmpeg build tools. Linux may prompt for `sudo` and use the distribution's `rustup` package when its Rust compiler is too old.
+- The binary lives at `~/.local/frehm/bin/frehm`. The final `export` activates it immediately. Setup adds a PATH line once for future Bash or Zsh sessions. If your shell profile is a symlink, add the printed PATH line yourself.
+- To manage packages and profiles yourself, prepare the tools first and replace `--setup` with `--install`.
+
+```sh
+frehm --version
+frehm demo --fast --output-dir ./frehm_demo
+```
+
+Open `frehm_demo/demo_final.mp4`. Continue with the subtitle query in section 1.2. Choose a fresh directory to generate another demo.
+
+### Update or uninstall
+
+Repeat the install command to update to the pinned version. An intact installation of that version skips rebuilding. This command removes managed files while preserving projects, backups and system packages.
+
+```sh
+(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --uninstall)
+```
+
+You can delete the inactive line ending in `# Frehm CLI` from your shell profile after removal. Path 1 below is for users who have a separate Mac release package. Path 2 covers local development and Docker.
 
 [License](../LICENSE) · You may sell, monetize and deliver your own media. Offering the software itself commercially requires separate permission.
 

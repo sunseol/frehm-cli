@@ -12,6 +12,22 @@ Frehm으로 만든 영상은 유료 납품, 광고, 판매, 수익화에 자유�
 
 ---
 
+## 한 줄 설치
+
+macOS는 Homebrew와 Xcode 명령줄 도구가 필요합니다. Ubuntu·Debian에서는 `apt`를 사용합니다. Bash 또는 Zsh에서 아래 한 줄을 실행하세요.
+
+```sh
+(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
+```
+
+[설치 스크립트](install.sh)가 필요한 Rust와 FFmpeg 도구를 준비하고, 검증한 소스를 로컬에서 빌드합니다. Linux에서는 패키지 설치에 `sudo`가 필요할 수 있습니다. `--setup`은 Bash·Zsh 설정 파일에 PATH 한 줄을 추가합니다.
+
+```sh
+frehm demo --fast --output-dir ./frehm_demo
+```
+
+`frehm_demo/demo_final.mp4`를 열어보세요. [설치 옵션과 제거 방법](docs/frehm_quickstart_ko.md#install) · [English installation guide](docs/frehm_quickstart_en.md#install)
+
 ## 같은 원본 프로젝트에서 가격 자막만 다시 내보내기
 
 Frehm은 타임라인·자막·오버레이·오디오 믹싱 상태를 버전 관리되는 `project.json`에 저장합니다. 같은 프로젝트에서 가격 자막만 구조화된 JSON 명령(`frehm edit --expected-revision`)으로 수정하고, 변경되지 않은 구간은 지속 청크 캐시(`--cache-dir`)로 재사용해 새 MP4를 내보냅니다.
@@ -30,7 +46,7 @@ Frehm은 타임라인·자막·오버레이·오디오 믹싱 상태를 버전 �
 | 플랫폼 | 공개 베타 상태 | 필수 런타임 | 비고 |
 |---|---|---|---|
 | **macOS Apple Silicon (`arm64`)** | **1차 베타 후보 패키지** | Homebrew `ffmpeg` / `ffprobe` (`brew install ffmpeg`) | macOS arm64, FFmpeg `8.1.2` 기준 로컬 검증. **미확인**: 별도 물리 Mac 설치, Apple Developer ID 서명·공증, 외부 사전 시험 5명 |
-| **Linux `x86_64`** | 기존 CI 검증 유지 (소스 빌드) | `ffmpeg`, `ffprobe`, `pkg-config`, `gcc`, `libav*-dev` (`libavfilter` 불필요) | 원격 GitHub Actions CI 실행은 외부 push 전 미검증 |
+| **Linux `x86_64`** | 기존 CI 검증 유지 (소스 빌드) | `ffmpeg`, `ffprobe`, `pkg-config`, `gcc`, `libav*-dev` (`libavfilter` 불필요) | GitHub Actions에서 검증 |
 | **Linux `arm64`** | 이전 실험 근거 전용 | — | 별도 설치 검증 통과 전까지 지원 패키지 목록 제외 |
 
 > 내장 한글·영문 비트맵 글꼴을 사용합니다. 가변 프레임 유지 모드는 오디오 없는 MKV만 지원합니다. [FFmpeg 등 제3자 구성 요소](THIRD_PARTY_NOTICES.md)의 조건도 확인하세요.
