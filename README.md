@@ -48,17 +48,23 @@ frehm edit project.json --expected-revision 0 --response-mode delta \
 
 ## 빠른 시작
 
-**v0.1.0-beta.1** · macOS Apple Silicon · Linux x86_64
+**v0.1.0-beta.1** · macOS Apple Silicon · Linux x86_64 및 ARM64
 
 Frehm은 외부 Rust 크레이트 없이 빌드되며, 미디어 처리에는 FFmpeg를 사용합니다. Python 런타임은 필요 없습니다.
 
-Bash 또는 Zsh에서 실행하세요. Mac에서는 Homebrew와 Xcode 명령줄 도구가 필요합니다. Ubuntu·Debian에서는 패키지를 설치할 때 `sudo` 인증을 요청할 수 있습니다.
+**Apple Silicon Mac**에서 Homebrew와 Xcode 명령줄 도구를 사용한다면 아래 한 줄로 설치하세요.
+
+```sh
+brew install sunseol/tap/frehm
+```
+
+**Ubuntu·Debian 또는 다른 Mac**에서는 Bash나 Zsh에서 다음 명령을 실행하세요. Linux는 `apt`, Mac은 Homebrew와 Xcode 명령줄 도구가 필요합니다.
 
 ```sh
 (set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
 ```
 
-[설치 스크립트](install.sh)는 빌드 도구를 준비하고 체크섬을 확인한 소스를 로컬에서 빌드합니다. `--setup`은 셸 설정에 PATH도 추가합니다. [설치 옵션과 제거 방법](docs/frehm_quickstart_ko.md#install) · [English installation guide](docs/frehm_quickstart_en.md#install)
+Apple Silicon(macOS 12 이상)과 Linux(glibc 기반 x86_64·ARM64)에서는 Rust 설치 없이 [미리 빌드한 코어](https://github.com/sunseol/homebrew-tap/releases)를 로컬 FFmpeg와 연결합니다. 그 외 환경에서는 [설치 스크립트](install.sh)가 소스에서 빌드합니다. `--setup`은 Bash·Zsh 설정에 PATH를 추가하며 Linux에서는 `sudo`가 필요할 수 있습니다. [설치 옵션과 제거 방법](docs/frehm_quickstart_ko.md#install) · [English installation guide](docs/frehm_quickstart_en.md#install)
 
 <details>
 <summary><strong>저장소에서 직접 빌드하기</strong> · Rust 1.85 이상, C 컴파일러, pkg-config, FFmpeg</summary>

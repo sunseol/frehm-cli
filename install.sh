@@ -1,6 +1,6 @@
 #!/bin/sh
-# Frehm source installer. Keep the entry point last so a partial download
-# cannot start an installation. Update both pins after the product CI passes.
+# Frehm CLI installer. Keep the entry point last so a partial download
+# cannot start an installation. Update source and core pins after CI passes.
 set -eu
 
 revision=663ae1b2ee3d59cc64de0b658e5c524691d3e887
@@ -20,6 +20,35 @@ digest() {
     printf '%s\n' "${sum%% *}"
 }
 
+# The native package contains a relocatable Rust object. Only compile the
+# C bridge and link against the local FFmpeg libraries on supported hosts.
+select_core() {
+    target=
+    core_sha=
+    case "$mode" in --source|--uninstall) return ;; esac
+    case "$os-$(uname -m)" in
+        Darwin-arm64)
+            [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 12 ] || return 0
+            target=macos-arm64
+            core_sha=bf628a0b69e8cb1ccbd6e6b3305449e87496b97ec1a118f32a4c025e11f8b440 ;;
+        Linux-x86_64|Linux-aarch64)
+            getconf GNU_LIBC_VERSION >/dev/null 2>&1 || return 0
+            if [ "$(uname -m)" = x86_64 ]; then
+                target=linux-x86_64
+                core_sha=0144bba4b54e16663773e8046e2ff1105152aed21959de701b5c5da3e7d00c11
+            else
+                target=linux-arm64
+                core_sha=e1383845bbd63ab3736dda8f5a611c9591057c2d4d8593873864556e45208296
+            fi ;;
+    esac
+}
+
+download() {
+    curl -qfsSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 15 --max-time 180 \
+        "$1" -o "$2"
+    [ "$(digest "$2")" = "$3" ] || die "SHA-256 mismatch for $1. No installation attempted."
+}
+
 # Only skip the build for an intact installation of this exact source.
 current() {
     state="$prefix/.frehm_install_state"
@@ -34,7 +63,8 @@ current() {
     have ffmpeg && have ffprobe && "$prefix/bin/frehm" backends >/dev/null 2>&1
 }
 
-rust_ready() {
+compiler_ready() {
+    [ -n "$target" ] && return 0
     have cargo && rustc --version 2>/dev/null |
         awk -F'[ .]' '$1 == "rustc" && ($2 > 1 || ($2 == 1 && $3 >= 85)) { ok=1 } END { exit !ok }'
 }
@@ -54,8 +84,8 @@ run_apt() {
 }
 
 prerequisites() {
-    if rust_ready && media_ready && have cc; then return; fi
-    [ "$mode" = --setup ] || die "Need Rust 1.85+, Cargo, cc, pkg-config and FFmpeg development files. Use --setup to install missing tools."
+    if compiler_ready && media_ready && have cc; then return; fi
+    [ "$mode" = --setup ] || die "Check cc, pkg-config and FFmpeg development files. Source builds also need Rust 1.85+ and Cargo. Use --setup to install missing tools."
     case "$os" in
         Darwin)
             have brew || die "Install Homebrew from https://brew.sh and rerun."
@@ -63,20 +93,20 @@ prerequisites() {
                 die "Run xcode-select --install, then rerun."
             fi
             set --
-            rust_ready || set -- "$@" rust
+            compiler_ready || set -- "$@" rust
             have pkg-config || set -- "$@" pkgconf
             media_ready || set -- "$@" ffmpeg
             if [ "$#" -gt 0 ]; then brew install "$@" </dev/null; fi
             ;;
         Linux)
-            have apt-get || die "Install Rust 1.85+, Cargo, cc, pkg-config and FFmpeg development files using your package manager."
+            have apt-get || die "Install cc, pkg-config and FFmpeg development files with your package manager. Source builds also need Rust 1.85+ and Cargo."
             set --
             have cc || set -- "$@" gcc libc6-dev
             media_ready || set -- "$@" ffmpeg pkg-config libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
             printf '%s\n' 'Checking available packages with apt-get...'
             run_apt update -qq </dev/null
             use_rustup=no
-            if ! rust_ready; then
+            if ! compiler_ready; then
                 candidate=$(LC_ALL=C apt-cache policy rustc | awk '/Candidate:/ {print $2; exit}')
                 if dpkg --compare-versions "$candidate" ge 1.85; then
                     set -- "$@" rustc cargo
@@ -98,7 +128,7 @@ prerequisites() {
             fi
             ;;
     esac
-    rust_ready || die "Rust 1.85+ and Cargo must be on PATH. Update your active Rust toolchain."
+    compiler_ready || die "Rust 1.85+ and Cargo must be on PATH. Update your active Rust toolchain."
     if ! media_ready || ! have cc; then
         die "Check cc, FFmpeg and pkg-config for libavformat, libavcodec, libavutil, libswscale and libswresample."
     fi
@@ -135,11 +165,12 @@ configure_path() {
 main() {
     mode=${1:---install}
     case "$mode" in
-        --setup|--install|--uninstall) ;;
+        --setup|--install|--source|--uninstall) ;;
         --help|-h)
-            printf '%s\n' 'sh install.sh [--install | --setup | --uninstall]' \
+            printf '%s\n' 'sh install.sh [--install | --setup | --source | --uninstall]' \
                 'Default: use existing tools and leave shell profiles unchanged.' \
                 '--setup: install missing tools with brew or apt-get and add Frehm to Bash/Zsh PATH.' \
+                '--source: build the whole CLI with the installed Rust toolchain instead of using a prebuilt core.' \
                 '--uninstall: remove verified managed files only, keeping backups and shell settings.'
             return ;;
         *) die "Unknown option. See --help." ;;
@@ -148,10 +179,15 @@ main() {
     case "${HOME:-}" in /*) ;; *) die 'HOME must be an absolute path.' ;; esac
     prefix="$HOME/.local/frehm"
     if [ -L "$prefix" ] || [ -L "$prefix/bin" ]; then die "Refusing a symlinked install directory."; fi
-    manifest=$(printf '{"source":"sunseol/frehm-cli","git_commit":"%s","archive_sha256":"%s"}' "$revision" "$archive_sha")
     os=$(uname -s)
     case "$os" in Darwin|Linux) ;; *) die "Supported platforms: macOS and Linux." ;; esac
 
+    select_core
+    if [ -n "$target" ]; then
+        manifest=$(printf '{"source":"sunseol/frehm-cli","git_commit":"%s","archive_sha256":"%s","core_target":"%s","core_sha256":"%s"}' "$revision" "$archive_sha" "$target" "$core_sha")
+    else
+        manifest=$(printf '{"source":"sunseol/frehm-cli","git_commit":"%s","archive_sha256":"%s"}' "$revision" "$archive_sha")
+    fi
     if [ "$mode" != --uninstall ] && current; then
         printf '%s\n' 'Frehm is already up to date.'
     else
@@ -159,9 +195,7 @@ main() {
         trap 'rm -rf "$work"' EXIT
         trap 'exit 1' HUP INT TERM
         printf 'Downloading Frehm source %s...\n' "$revision"
-        curl -qfsSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 15 --max-time 180 \
-            "https://codeload.github.com/sunseol/frehm-cli/tar.gz/$revision" -o "$work/source.tar.gz"
-        [ "$(digest "$work/source.tar.gz")" = "$archive_sha" ] || die "Source SHA-256 mismatch. No installation attempted."
+        download "https://codeload.github.com/sunseol/frehm-cli/tar.gz/$revision" "$work/source.tar.gz" "$archive_sha"
         tar -xzf "$work/source.tar.gz" -C "$work"
         src="$work/frehm-cli-$revision"
         installer="$src/packaging/beta/install.sh"
@@ -169,11 +203,24 @@ main() {
             sh "$installer" --prefix "$prefix" --uninstall
             return
         fi
+        if [ -n "$target" ]; then
+            printf 'Downloading Frehm core for %s...\n' "$target"
+            download "https://github.com/sunseol/homebrew-tap/releases/download/frehm-core-v0.1.0-beta.1-1/frehm-core-$target.tar.gz" "$work/core.tar.gz" "$core_sha"
+            tar -xzf "$work/core.tar.gz" -C "$work"
+            core="$work/frehm-core-$target"
+            [ "$(cat "$core/REVISION")" = "$revision" ] || die "Core and source revisions differ."
+            [ "$(cat "$core/TARGET")" = "$target" ] || die "Core and host architectures differ."
+        fi
         prerequisites
-        printf '%s\n' 'Building Frehm locally...'
-        (cd "$src/rust" && CARGO_TARGET_DIR="$work/target" cargo build --release --locked --offline -p frehm-cli)
         mkdir "$src/packaging/beta/bin"
-        cp "$work/target/release/frehm" "$src/packaging/beta/bin/"
+        if [ -n "$target" ]; then
+            printf '%s\n' 'Linking Frehm with local FFmpeg...'
+            (cd "$core" && sh link.sh "$src/packaging/beta/bin/frehm") || die "Link failed. Check the FFmpeg development files or use --source with Rust 1.85+."
+        else
+            printf '%s\n' 'Building Frehm locally...'
+            (cd "$src/rust" && CARGO_TARGET_DIR="$work/target" cargo build --release --locked --offline -p frehm-cli)
+            cp "$work/target/release/frehm" "$src/packaging/beta/bin/"
+        fi
         cp "$src/LICENSE" "$src/THIRD_PARTY_NOTICES.md" "$src/packaging/beta/"
         printf '%s\n' "$manifest" > "$src/packaging/beta/INSTALL_MANIFEST.json"
         sh "$installer" --prefix "$prefix" --expected-os "$os" --expected-arch "$(uname -m)"
