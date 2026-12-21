@@ -34,7 +34,21 @@ The [installer](../install.sh) checks the pinned source and any [prebuilt core](
 
 ### Create your first video
 
-Open a terminal in the folder with your video. Replace `trip.mov` with the name of your MP4 or MOV. You can also type `frehm start ` and drag the file into the terminal to insert its path.
+In a terminal, type one word and press Enter.
+
+```sh
+frehm
+```
+
+1. Drag an MP4 or MOV into the terminal or paste its path. Press Enter. If the file cannot be found, choose it again.
+2. Type your caption and press Enter, or leave the caption blank to skip it.
+3. Open `final.mp4` at the full path printed on the last line. In Finder, press Command-Shift-G and paste the path.
+
+If you only see a command list, update using your installation method and use `type -a frehm` to check which copy runs first.
+
+### Specify a file and caption in one command
+
+Skip this command if you already made your first edit above. Otherwise, open a terminal in the folder with your video and replace `trip.mov` with its filename.
 
 ```sh
 frehm start "trip.mov" --text "Day one"

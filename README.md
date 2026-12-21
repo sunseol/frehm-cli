@@ -30,13 +30,17 @@ Apple Silicon(macOS 12 이상)과 Linux(glibc 기반 x86_64·ARM64)에서는 Rus
 
 ### 내 영상으로 시작하기
 
-`여행.mov`를 내 MP4 또는 MOV 파일명으로 바꾸세요. 터미널에 `frehm start `까지 입력한 뒤 파일을 끌어다 놓아도 됩니다.
+설치한 터미널에서 다음 한 단어를 입력하고 Enter를 누르세요.
 
 ```sh
-frehm start "여행.mov" --text "여행 첫날"
+frehm
 ```
 
-`frehm-edit/final.mp4`를 열어보세요. 첫 5초에 페이드와 자막이 들어갑니다. 영상이 짧으면 전체를 사용합니다. 다시 실행하면 새 폴더에 저장됩니다. [다른 장면 선택과 자막 수정](docs/frehm_quickstart_ko.md#first-cut)
+1. 내 MP4 또는 MOV 파일을 터미널로 끌어다 놓고 Enter를 누릅니다.
+2. 영상에 넣을 자막을 입력하고 Enter를 누릅니다. 자막 없이 자르려면 바로 Enter를 누르세요.
+3. 마지막 줄에 표시된 경로에서 `final.mp4`를 엽니다. 첫 5초에 페이드와 자막이 들어갑니다. 더 짧은 영상은 전체를 사용합니다.
+
+원본은 그대로 두고 실행할 때마다 새 폴더를 만듭니다. 파일과 자막을 한 번에 지정하려면 `frehm start "여행.mov" --text "여행 첫날"`처럼 실행하세요. [다른 장면 선택과 자막 수정](docs/frehm_quickstart_ko.md#first-cut)
 
 [설치 옵션과 제거 방법](docs/frehm_quickstart_ko.md#install) · [English installation guide](docs/frehm_quickstart_en.md#install)
 
