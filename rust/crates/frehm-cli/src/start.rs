@@ -11,7 +11,8 @@ use std::io::{ErrorKind, IsTerminal};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const HELP: &str = r#"usage: frehm start VIDEO [--text CAPTION] [--start SECONDS] [--duration SECONDS] [--output-dir NEW_DIR]
+const HELP: &str = r#"usage: frehm start (interactive)
+       frehm start VIDEO [--text CAPTION] [--start SECONDS] [--duration SECONDS] [--output-dir NEW_DIR]
 
   frehm start "my video.mov"
   frehm start "my video.mov" --start 2.5 --duration 4 --text "Day one"
@@ -31,7 +32,9 @@ pub(super) fn run(args: &[String]) -> CliResult<(JsonValue, bool)> {
     let mut duration = 5.0;
     while let Some(tok) = it.next_tok()? {
         match tok {
-            NextTok::Positional(pos) => set_single_pos(&mut video, pos)?,
+            NextTok::Positional(pos) => set_single_pos(&mut video, pos).map_err(|_| {
+                CliErr::Usage("Choose one file. Quote paths with spaces or run frehm in a terminal to drag a video in.".into())
+            })?,
             NextTok::Flag(f, iv) => match f.as_str() {
                 "--text" => text = Some(it.take_value(&f, iv)?),
                 "--output-dir" => output = Some(PathBuf::from(it.take_value(&f, iv)?)),
@@ -56,25 +59,35 @@ pub(super) fn run(args: &[String]) -> CliResult<(JsonValue, bool)> {
         .ok_or_else(|| {
             FrehmError::new(
                 "FREHM_E_MEDIA_MISSING",
-                "Choose a local video file. Quote paths with spaces.",
+                "File not found. Replace the example path with your own video, or run frehm in a terminal and drag the file in.",
             )
             .with_path(video)
         })?;
-    let root = new_folder(output.as_deref())?;
-    let result = first_cut(&input, &root, start, duration, text);
+    let (result, file) = edit(&input, output.as_deref(), start, duration, text)?;
+    if std::io::stdout().is_terminal() {
+        eprintln!("Open {} to watch your edit.", file.display());
+    }
+    Ok((result, false))
+}
+
+pub(super) fn edit(
+    input: &Path,
+    output: Option<&Path>,
+    start: f64,
+    duration: f64,
+    text: Option<String>,
+) -> FrehmResult<(JsonValue, PathBuf)> {
+    let root = new_folder(output)?;
+    let result = first_cut(input, &root, start, duration, text);
     // Only discard our failed import. Never recursively delete a user's directory.
     if result.is_err() && !root.join("project.json").exists() {
         let _ = fs::remove_file(root.join("clip.mov"));
         let _ = fs::remove_dir(&root);
     }
     let result = result?;
-    if std::io::stdout().is_terminal() {
-        eprintln!(
-            "Open {} to watch your edit.",
-            root.join("final.mp4").display()
-        );
-    }
-    Ok((result, false))
+    let file = root.join("final.mp4");
+    let absolute = std::path::absolute(&file).unwrap_or(file);
+    Ok((result, absolute))
 }
 
 fn new_folder(requested: Option<&Path>) -> FrehmResult<PathBuf> {

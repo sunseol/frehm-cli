@@ -5,6 +5,7 @@
 //! - 2: CLI usage / argument / choice / type errors (stderr) and input/missing/overwrite/unsafe-cache FrehmErrors
 //! - 3: runtime / decode / encode / timeout / GPU-unavailable FrehmErrors
 
+mod guided;
 mod start;
 
 use std::env;
@@ -209,7 +210,7 @@ fn parse_rgb(s: &str) -> Result<[i64; 3], FrehmError> {
     Ok(vals)
 }
 
-const HELP_TOP: &str = "usage: frehm [-h] [--version] {start,init,inspect,validate,query,edit,undo,redo,preview,render,backends,play,cache,demo} ...\n\nFrehm — Standalone AI-Agent Local Video Editing Engine\n\nFirst edit: frehm start \"my video.mov\" --text \"A day at the beach\"\n\ncommands:\n  start      Cut a local video, add an optional caption and export an editable project and MP4\n  init       Create a new empty project JSON\n  inspect    Inspect a project JSON or local media file\n  validate   Validate project schema, semantics, and optional asset paths\n  query      Selective state query for token-efficient AI agent inspection\n  edit       Atomically apply JSON edit commands with revision guard and rollback\n  undo       Undo the last committed edit batch\n  redo       Redo the last undone edit batch\n  preview    Render a single-frame PNG or scaled partial MP4 preview\n  render     Render final MP4/MKV with optional persistent chunk cache\n  backends   Inspect native CPU and macOS Metal GPU backend availability and telemetry\n  play       Live real-time timeline A/V preview playback (play/pause/seek/step/live-edit)\n  cache      Inspect or clear a persistent chunk cache directory\n  demo       Generate self-contained Korean demo video, previews, and editable project";
+const HELP_TOP: &str = "usage: frehm [-h] [--version] {start,init,inspect,validate,query,edit,undo,redo,preview,render,backends,play,cache,demo} ...\n\nFrehm — Standalone AI-Agent Local Video Editing Engine\n\nInteractive first edit: frehm\nWith a file: frehm start \"my video.mov\" --text \"A day at the beach\"\n\ncommands:\n  start      Cut a local video, add an optional caption and export an editable project and MP4\n  init       Create a new empty project JSON\n  inspect    Inspect a project JSON or local media file\n  validate   Validate project schema, semantics, and optional asset paths\n  query      Selective state query for token-efficient AI agent inspection\n  edit       Atomically apply JSON edit commands with revision guard and rollback\n  undo       Undo the last committed edit batch\n  redo       Redo the last undone edit batch\n  preview    Render a single-frame PNG or scaled partial MP4 preview\n  render     Render final MP4/MKV with optional persistent chunk cache\n  backends   Inspect native CPU and macOS Metal GPU backend availability and telemetry\n  play       Live real-time timeline A/V preview playback (play/pause/seek/step/live-edit)\n  cache      Inspect or clear a persistent chunk cache directory\n  demo       Generate self-contained Korean demo video, previews, and editable project";
 
 const HELP_INIT: &str = "usage: frehm init [-h] [--project-id PROJECT_ID] [--width WIDTH] [--height HEIGHT] [--fps FPS] [--bg BG] [--timing-mode {cfr,vfr_passthrough}] [--force] project";
 const HELP_INSPECT: &str = "usage: frehm inspect [-h] [--check-assets] [--vfr-pts] target";
@@ -1164,6 +1165,9 @@ fn cmd_play(args: &[String]) -> CliResult<Option<(JsonValue, bool)>> {
 }
 
 fn run(argv: &[String]) -> i32 {
+    if guided::available() && (argv.is_empty() || (argv.len() == 1 && argv[0] == "start")) {
+        return finish(guided::run().map(|_| None), false);
+    }
     if argv.is_empty() {
         eprintln!("frehm: error: the following arguments are required: command");
         eprintln!("{}", HELP_TOP);
@@ -1203,6 +1207,10 @@ fn run(argv: &[String]) -> i32 {
         ))),
     };
 
+    finish(res, compact_flag)
+}
+
+fn finish(res: CliResult<Option<(JsonValue, bool)>>, compact_flag: bool) -> i32 {
     match res {
         Ok(Some((payload, compact))) => {
             emit(&payload, compact);

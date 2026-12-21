@@ -29,6 +29,70 @@ check_cut() {
     [[ $(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$dir/preview.png") == png ]]
 }
 
+mkdir interactive
+python3 - "$bin" "$short" "$caption" <<'PYTHON'
+import errno
+import json
+import os
+from pathlib import Path
+import pty
+import select
+import subprocess
+import sys
+import time
+import termios
+
+binary, video, caption = sys.argv[1:]
+cwd = Path("interactive").resolve()
+for args in ([], ["start"]):
+    # Keep stdin open without sending EOF. A prompt waiting for input will time out.
+    with subprocess.Popen([binary, *args], cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+        try:
+            assert proc.wait(timeout=5) == 2, (args, proc.returncode)
+            assert not proc.stdout.read(), f"unexpected prompt on stdout: {args}"
+        finally:
+            proc.kill()
+
+master, slave = pty.openpty()
+settings = termios.tcgetattr(slave)
+settings[3] &= ~termios.ECHO
+termios.tcsetattr(slave, termios.TCSANOW, settings)
+with subprocess.Popen([binary], cwd=cwd, stdin=slave, stdout=slave, stderr=slave) as proc:
+    os.close(slave)
+    transcript = bytearray()
+    deadline = time.monotonic() + 60
+
+    def read_output():
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not select.select([master], [], [], remaining)[0]:
+            raise AssertionError(f"terminal timed out: {transcript!r}")
+        try:
+            data = os.read(master, 65536)
+        except OSError as exc:
+            if exc.errno != errno.EIO:  # Linux PTY EOF
+                raise
+            data = b""
+        transcript.extend(data)
+        return data
+
+    try:
+        for reply in ("missing.mov", "../" + video.replace(" ", r"\ "), caption):
+            assert read_output(), f"terminal exited before input: {transcript!r}"
+            os.write(master, (reply + "\n").encode())
+        while read_output():
+            pass
+        assert proc.wait(timeout=5) == 0, transcript
+    finally:
+        proc.kill()
+        os.close(master)
+
+final = cwd / "frehm-edit" / "final.mp4"
+assert final.stat().st_size > 0
+assert os.fsencode(final) in transcript, transcript
+project = json.loads(final.with_name("project.json").read_text(encoding="utf-8"))
+assert any(c["text"] == caption for t in project["tracks"] if t["kind"] == "subtitle" for c in t["clips"])
+PYTHON
+
 "$bin" start "$short"
 check_cut frehm-edit 96 160 30
 cksum frehm-edit/{clip.mov,project.json,preview.png,final.mp4} > first.before
