@@ -3,8 +3,8 @@
 # cannot start an installation. Update source and core pins after CI passes.
 set -eu
 
-revision=76c2142a08c34572a50cabf01e62b71d030aa7d7
-archive_sha=2005ee17f7e731b0fabd3bb5f8e4707efce40f78549b56ac1c23eaea55217041
+revision=0c4e76ba4ce661ce98e9088b75951cc3a35b7a01
+archive_sha=ab16e0b46352e4592ddf71bd8b831bb0dee475acdaf1040c6aa5dcac7ed592b2
 
 die() { printf 'Frehm: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -30,15 +30,15 @@ select_core() {
         Darwin-arm64)
             [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 12 ] || return 0
             target=macos-arm64
-            core_sha=3bc784babffc02cc1364a4cae687c2c5f3327f7fb820aaec761a481cd9b014e4 ;;
+            core_sha=9015719e1c20d56e0257e1562e23d8b367e35d2c90d6fc636e3536d9133209ca ;;
         Linux-x86_64|Linux-aarch64)
             getconf GNU_LIBC_VERSION >/dev/null 2>&1 || return 0
             if [ "$(uname -m)" = x86_64 ]; then
                 target=linux-x86_64
-                core_sha=03b824fcc31aeb224651856668867e18f8ed19f7e581148bb415368c5b192758
+                core_sha=f9f69c20e8ce17cb30e7e3a1afbb9c5c9e95babb2de225e9171d63dc449ce9af
             else
                 target=linux-arm64
-                core_sha=a1b81a10cee05f8e7d8ca70b5cd04067e379a1c9c3db0de5cf224bfe343643d1
+                core_sha=d4b9b4fb02e7a7a7b3d95b1e1341a98bd930675e90fc7b675b33b59fef0adc7a
             fi ;;
     esac
 }
@@ -205,7 +205,7 @@ main() {
         fi
         if [ -n "$target" ]; then
             printf 'Downloading Frehm core for %s...\n' "$target"
-            download "https://github.com/sunseol/homebrew-tap/releases/download/frehm-core-v0.1.0-beta.1-2/frehm-core-$target.tar.gz" "$work/core.tar.gz" "$core_sha"
+            download "https://github.com/sunseol/homebrew-tap/releases/download/frehm-core-v0.1.0-beta.1-3/frehm-core-$target.tar.gz" "$work/core.tar.gz" "$core_sha"
             tar -xzf "$work/core.tar.gz" -C "$work"
             core="$work/frehm-core-$target"
             [ "$(cat "$core/REVISION")" = "$revision" ] || die "Core and source revisions differ."
@@ -226,9 +226,10 @@ main() {
         sh "$installer" --prefix "$prefix" --expected-os "$os" --expected-arch "$(uname -m)"
     fi
     configure_path
-    printf '%s\n' 'Try your own video (replace the file path):' \
-        '  frehm start "my video.mov" --text "Day one"' \
-        'Open frehm-edit/final.mp4 to watch. Run frehm start --help for more options.'
+    case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+        ko*) printf '%s\n' '첫 편집을 시작하려면 터미널에 frehm을 입력하고 Enter를 누르세요.' ;;
+        *) printf '%s\n' 'Type frehm in a terminal and press Enter to choose a video and add a caption.' ;;
+    esac
 }
 
 main "$@"

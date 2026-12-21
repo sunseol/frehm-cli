@@ -65,6 +65,7 @@ fi
 export PATH="$prefix/bin:$PATH"
 [[ $(command -v frehm) == "$prefix/bin/frehm" ]]
 frehm --version
+frehm --help | grep -F 'Interactive first edit: frehm'
 frehm demo --fast --output-dir demo >/dev/null
 frehm validate demo/project.json --check-assets >/dev/null
 frehm start demo/demo_final.mp4 --text "첫 편집" >/dev/null
