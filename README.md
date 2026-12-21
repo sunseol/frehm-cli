@@ -51,13 +51,13 @@ frehm demo --fast --output-dir ./demo
 
 Watch `demo/demo_final.mp4`. The editable timeline is in `demo/project.json`.
 
-**Use your own footage** if `frehm --help` lists `start`. Replace `clip.mov` with your MP4 or MOV file.
+**Use your own footage** · Replace `clip.mov` with the path to your MP4 or MOV file.
 
 ```sh
 frehm start "clip.mov" --text "Seoul at dusk"
 ```
 
-Open `frehm-edit/final.mp4` to see the first five seconds (or the entire clip if shorter) with fades and a caption. Each run creates a new folder.
+Open `frehm-edit/final.mp4` to see the first five seconds (or the entire clip if shorter) with fades and a caption. Each run creates a new folder. [Choose another scene or edit the caption](docs/frehm_quickstart_en.md#first-cut)
 
 ## Why Frehm?
 
@@ -89,7 +89,8 @@ Keep the original MP4.
 On a fresh demo the query returns `sub_outro` at revision `0`. Check those values before editing. Open `demo/check.png` before you render.
 
 ```sh
-frehm query demo/project.json --sections clips --track-kind subtitle \
+frehm query demo/project.json --sections clips \
+  --track-kind subtitle \
   --frame-range 210:211 --fields id,text --compact-json
 
 frehm edit demo/project.json --expected-revision 0 \

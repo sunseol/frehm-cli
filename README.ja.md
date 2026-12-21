@@ -51,13 +51,13 @@ frehm demo --fast --output-dir ./demo
 
 `demo/demo_final.mp4` を再生してください。タイムラインは `demo/project.json` で編集できます。
 
-**自分の動画を使う**には、`frehm --help` に `start` が表示されることを確認し、`clip.mov` を手元の MP4 または MOV ファイルのパスに置き換えます。
+**自分の動画を使う** · `clip.mov` を手元の MP4 または MOV ファイルのパスに置き換えます。
 
 ```sh
 frehm start "clip.mov" --text "Seoul at dusk"
 ```
 
-`frehm-edit/final.mp4` を開くと、冒頭の 5 秒間（5 秒未満なら全編）をフェードと字幕付きで確認できます。実行するたびに新しいフォルダーが作成されます。
+`frehm-edit/final.mp4` を開くと、冒頭の 5 秒間（5 秒未満なら全編）をフェードと字幕付きで確認できます。実行するたびに新しいフォルダーが作成されます。 [別のシーンを選ぶ・字幕を変更する（英語）](docs/frehm_quickstart_en.md#first-cut)
 
 ## Frehm の特長
 
@@ -90,7 +90,8 @@ demo/final.mp4 に書き出してください。
 作成直後のデモでは、検索結果は `sub_outro`、リビジョンは `0` です。編集前に両方の値を確認してください。レンダリング前に `demo/check.png` を開いて字幕を確認します。
 
 ```sh
-frehm query demo/project.json --sections clips --track-kind subtitle \
+frehm query demo/project.json --sections clips \
+  --track-kind subtitle \
   --frame-range 210:211 --fields id,text --compact-json
 
 frehm edit demo/project.json --expected-revision 0 \

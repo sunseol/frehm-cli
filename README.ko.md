@@ -51,13 +51,13 @@ frehm demo --fast --output-dir ./demo
 
 `demo/demo_final.mp4`를 열어 결과를 확인하세요. 편집을 이어갈 타임라인은 `demo/project.json`에 저장됩니다.
 
-**내 영상으로 시작하기** · `frehm --help`에 `start`가 보이면 `clip.mov`를 내 MP4 또는 MOV 파일 경로로 바꿔 실행하세요.
+**내 영상으로 시작하기** · `clip.mov`를 내 MP4 또는 MOV 파일 경로로 바꿔 실행하세요.
 
 ```sh
 frehm start "clip.mov" --text "Seoul at dusk"
 ```
 
-`frehm-edit/final.mp4`를 열어보세요. 첫 5초에 페이드와 자막이 들어갑니다. 5초보다 짧으면 영상 전체를 사용합니다. 실행할 때마다 새 폴더에 저장합니다.
+`frehm-edit/final.mp4`를 열어보세요. 첫 5초에 페이드와 자막이 들어갑니다. 5초보다 짧으면 영상 전체를 사용합니다. 실행할 때마다 새 폴더에 저장합니다. [다른 장면 선택과 자막 수정](docs/frehm_quickstart_ko.md#first-cut)
 
 ## Frehm을 쓰는 이유
 
@@ -90,7 +90,8 @@ ID와 텍스트, 프로젝트 rev를 확인해.
 새로 만든 샘플의 자막 ID는 `sub_outro`, 프로젝트 리비전은 `0`입니다. 조회 결과가 일치하는지 확인한 뒤 편집하세요. 렌더링 전에 `demo/check.png`를 열어 자막을 확인하세요.
 
 ```sh
-frehm query demo/project.json --sections clips --track-kind subtitle \
+frehm query demo/project.json --sections clips \
+  --track-kind subtitle \
   --frame-range 210:211 --fields id,text --compact-json
 
 frehm edit demo/project.json --expected-revision 0 \

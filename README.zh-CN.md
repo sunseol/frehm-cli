@@ -51,13 +51,13 @@ frehm demo --fast --output-dir ./demo
 
 打开 `demo/demo_final.mp4` 查看成片。要编辑时间线，请打开 `demo/project.json`。
 
-**使用自己的素材**前，先确认 `frehm --help` 列出了 `start` 命令。将 `clip.mov` 替换为你的 MP4 或 MOV 文件。
+**使用自己的素材** · 将 `clip.mov` 替换为你的 MP4 或 MOV 文件路径。
 
 ```sh
 frehm start "clip.mov" --text "Seoul at dusk"
 ```
 
-打开 `frehm-edit/final.mp4` 即可看到带字幕和淡入淡出效果的前五秒。如果素材不足五秒，则保留整段。每次运行都会创建一个新文件夹。
+打开 `frehm-edit/final.mp4` 即可看到带字幕和淡入淡出效果的前五秒。如果素材不足五秒，则保留整段。每次运行都会创建一个新文件夹。 [选择其他片段或修改字幕（英文）](docs/frehm_quickstart_en.md#first-cut)
 
 ## 为什么选择 Frehm？
 
@@ -89,7 +89,8 @@ frehm start "clip.mov" --text "Seoul at dusk"
 在刚生成的示例中，查询返回的字幕 ID 为 `sub_outro`，修订号为 `0`。编辑前请核对这两个值。渲染前请打开 `demo/check.png` 查看效果。
 
 ```sh
-frehm query demo/project.json --sections clips --track-kind subtitle \
+frehm query demo/project.json --sections clips \
+  --track-kind subtitle \
   --frame-range 210:211 --fields id,text --compact-json
 
 frehm edit demo/project.json --expected-revision 0 \
