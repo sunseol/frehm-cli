@@ -1,36 +1,43 @@
 <h1 align="center">
-  <img src="docs/images/frehm-timeline.svg" width="100%" alt="Frehm — Local video editing CLI">
+  <img src="docs/images/frehm-banner.png" width="100%" alt="Frehm — Local video editing CLI">
 </h1>
 
 <p align="center">
-  <strong>개발자와 AI 에이전트를 위한 로컬 영상 편집 CLI</strong><br>
+  <strong>English</strong> ·
+  <a href="README.ko.md">한국어</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <strong>A local video editing CLI for developers and AI agents</strong><br>
   Query the timeline. Edit with JSON. Render only what changed.
 </p>
 
 <p align="center">
-  <a href="#start">빠른 시작</a> ·
-  <a href="#agents">에이전트 연동</a> ·
-  <a href="docs/frehm_project_format.md">JSON 명령 규격</a> ·
-  <a href="docs/frehm_quickstart_en.md">English Quickstart</a> ·
+  <a href="#start">Quick start</a> ·
+  <a href="#agents">Agent workflow</a> ·
+  <a href="docs/frehm_quickstart_en.md">Full guide</a> ·
+  <a href="docs/frehm_project_format.md">JSON reference (KO)</a> ·
   <a href="LICENSE">License</a>
 </p>
 
-Frehm은 컷, 자막, 오버레이, 오디오 믹스를 하나의 `project.json`에 저장합니다. 스크립트와 AI 에이전트는 필요한 클립만 조회하고, JSON 명령으로 편집한 뒤, 바뀐 프레임을 확인할 수 있습니다.
+Frehm stores your cuts, captions, overlays, and audio mix in a local `project.json` file. A script or an AI agent can query a single clip, edit it, and check exactly which frames changed.
 
-**“엔딩 자막만 ‘다음 편은 금요일에 만나요’로 바꿔 줘.”**
+**“Change just the closing caption to ‘See you next Friday!’”**
 
-에이전트가 엔딩 자막의 ID와 현재 버전을 조회하면, 다음 명령 하나로 수정할 수 있습니다.
+Once the agent knows the clip ID and project revision, the edit takes one command.
 
 ```sh
 frehm edit project.json --expected-revision 0 --response-mode delta \
   --commands '[{
     "op": "edit_subtitle",
     "clip_id": "sub_outro",
-    "text": "다음 편은 금요일에 만나요"
+    "text": "See you next Friday!"
   }]'
 ```
 
-`delta` 응답에서 바뀐 필드와 프레임 범위를 바로 읽을 수 있습니다. 아래는 실제 응답의 일부입니다.
+Ask for a `delta` response to see which fields changed and which frames need to be rendered again. Here’s an excerpt from the demo.
 
 ```json
 {
@@ -42,36 +49,36 @@ frehm edit project.json --expected-revision 0 --response-mode delta \
 }
 ```
 
-엔딩 자막은 전체 250프레임 중 **182~243번**에 표시됩니다. 아래 예제에서는 50프레임씩 나눈 다섯 구간 중 마지막 두 구간만 다시 렌더링합니다.
+The caption appears on **frames 182–243**. With 50 frames per chunk, Frehm reuses the first three chunks and renders the last two.
 
 <a id="start"></a>
 
-## 빠른 시작
+## Quick start
 
-**v0.1.0-beta.1** · macOS Apple Silicon · Linux x86_64 및 ARM64
+**v0.1.0-beta.1** · macOS on Apple Silicon · Linux x86_64 and ARM64
 
-Frehm은 외부 Rust 크레이트 없이 빌드되며, 미디어 처리에는 FFmpeg를 사용합니다. Python 런타임은 필요 없습니다.
+Frehm is a Rust CLI with no external Rust crates or Python runtime dependency. It uses FFmpeg for media processing.
 
-**Apple Silicon Mac**에서 Homebrew와 Xcode 명령줄 도구를 사용한다면 아래 한 줄로 설치하세요.
+**Apple Silicon Mac** · With Homebrew and Xcode Command Line Tools installed, run this command.
 
 ```sh
 brew install sunseol/tap/frehm
 ```
 
-**Ubuntu·Debian 또는 다른 Mac**에서는 Bash나 Zsh에서 다음 명령을 실행하세요. Linux는 `apt`, Mac은 Homebrew와 Xcode 명령줄 도구가 필요합니다.
+**Ubuntu, Debian, or macOS** · Run the installer in Bash or Zsh with `curl`. Linux requires `apt`. On macOS, you’ll need Homebrew and Xcode Command Line Tools.
 
 ```sh
 (set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
 ```
 
-Apple Silicon(macOS 12 이상)과 Linux(glibc 기반 x86_64·ARM64)에서는 Rust 설치 없이 [미리 빌드한 코어](https://github.com/sunseol/homebrew-tap/releases)를 로컬 FFmpeg와 연결합니다. 그 외 환경에서는 [설치 스크립트](install.sh)가 소스에서 빌드합니다. `--setup`은 Bash·Zsh 설정에 PATH를 추가하며 Linux에서는 `sudo`가 필요할 수 있습니다. [설치 옵션과 제거 방법](docs/frehm_quickstart_ko.md#install) · [English installation guide](docs/frehm_quickstart_en.md#install)
+On Apple Silicon (macOS 12+) and glibc Linux (x86_64 or ARM64), the [installer](install.sh) links a [prebuilt core](https://github.com/sunseol/homebrew-tap/releases) against your local FFmpeg libraries. Other systems build from source. The `--setup` option installs missing tools and adds Frehm to your shell’s PATH. Linux may prompt for `sudo`. [Installation options and removal](docs/frehm_quickstart_en.md#install)
 
 <details>
-<summary><strong>저장소에서 직접 빌드하기</strong> · Rust 1.85 이상, C 컴파일러, pkg-config, FFmpeg</summary>
+<summary><strong>Build from source</strong> · Rust 1.85+, C compiler, pkg-config, FFmpeg</summary>
 
-`rustc`와 `cargo`를 준비한 뒤 운영체제에 맞게 FFmpeg와 개발 헤더를 설치하세요.
+Start with `rustc` and `cargo`, then install FFmpeg and its development headers.
 
-**macOS** · Xcode 명령줄 도구와 Homebrew가 필요합니다.
+**macOS** · Requires Homebrew and Xcode Command Line Tools.
 
 ```sh
 brew install ffmpeg pkg-config
@@ -84,7 +91,7 @@ sudo apt-get install -y ffmpeg pkg-config gcc libc6-dev \
   libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
 ```
 
-저장소를 복제하고 현재 셸에서 빌드한 실행 파일을 사용합니다.
+Clone the repository, build the CLI, and add it to your current shell’s PATH.
 
 ```sh
 git clone https://github.com/sunseol/frehm-cli.git
@@ -99,9 +106,9 @@ frehm --version
 <a id="docker"></a>
 
 <details>
-<summary><strong>Docker로 실행하기</strong> · 로컬에 Rust가 없는 경우</summary>
+<summary><strong>Run a separate demo in Docker</strong> · No local Rust toolchain required</summary>
 
-저장소 루트에서 실행하세요. 첫 빌드에는 인터넷 연결이 필요합니다. 컨테이너는 네트워크를 끈 상태에서 별도의 자막 편집 예제를 실행하고 `frehm_docker_work/result/project/`에 저장합니다.
+Run these commands from the repository root. The first build needs internet access. The container then runs a caption edit offline and saves the project and both MP4s in `frehm_docker_work/result/project/`.
 
 ```sh
 COPYFILE_DISABLE=1 tar --format=ustar -cf - Dockerfile rust scripts/source_preview.sh examples/edit_my_video.sh LICENSE THIRD_PARTY_NOTICES.md \
@@ -116,15 +123,15 @@ docker run --rm --network none --read-only --tmpfs /tmp \
     --frehm-bin /usr/local/bin/frehm --output-dir /work/result
 ```
 
-[Docker로 편집 이어가기](docs/frehm_quickstart_ko.md) · 이미지를 공유하기 전에 [FFmpeg 등 제3자 배포 조건](THIRD_PARTY_NOTICES.md)을 확인하세요.
+[Continue editing in Docker](docs/frehm_quickstart_en.md) · Before sharing an image, review the [third-party notices](THIRD_PARTY_NOTICES.md) for FFmpeg and other dependencies.
 
 </details>
 
-## 터미널에서 엔딩 자막 바꿔 보기
+## Try the closing caption edit
 
-### 1. 자막 찾기
+### 1. Find the caption
 
-로컬에 설치한 `frehm`으로 예제 프로젝트와 캐시를 만듭니다. 210번 프레임에 보이는 자막의 ID와 문구를 조회하세요. 이미 `frehm_demo`가 있다면 새 폴더 이름을 쓰세요.
+Use your local `frehm` binary to generate a sample project and prime its render cache. The demo starts with Korean captions. Query the ID and text of the caption visible at frame 210. If `frehm_demo` already exists, use a new directory name in both the `demo` and `cd` commands.
 
 ```sh
 frehm demo --fast --output-dir ./frehm_demo
@@ -133,80 +140,82 @@ frehm query project.json --sections clips --track-kind subtitle \
   --frame-range 210:211 --fields id,text --compact-json
 ```
 
-### 2. 자막 수정하고 한 프레임 확인하기
+### 2. Edit and preview a frame
 
-조회 결과의 `rev`를 `--expected-revision`에, 대상 클립의 `id`를 `clip_id`에 넣습니다. 아래 값은 새 데모 기준입니다. 다른 프로젝트에서는 조회한 값을 사용하세요.
+Use the query’s `rev` for `--expected-revision` and the clip’s `id` for `clip_id`. The values below apply to a fresh demo.
 
 ```sh
 frehm edit project.json --expected-revision 0 --response-mode delta \
   --commands '[{
     "op": "edit_subtitle",
     "clip_id": "sub_outro",
-    "text": "다음 편은 금요일에 만나요"
+    "text": "See you next Friday!"
   }]'
 
 frehm preview project.json --frame 210 --scale 1 --output check.png
 ```
 
-`check.png`를 열어 자막을 확인하세요. 같은 편집 명령을 한 번 더 실행하면 버전이 이미 1이므로 Frehm은 `FREHM_E_REVISION_CONFLICT`를 반환하고 프로젝트를 그대로 둡니다.
+Open `check.png` to inspect the result. If you repeat the edit with revision 0, Frehm returns `FREHM_E_REVISION_CONFLICT` and leaves the project untouched. The first edit already moved it to revision 1.
 
-### 3. 바뀐 구간만 다시 렌더링하기
+### 3. Render the changed chunks
 
 ```sh
 frehm render project.json --cache-dir cache --chunk-frames 50 \
   --preset veryfast --crf 18 --output final.mp4 --concise
 ```
 
-`final.mp4`에는 250프레임이 모두 들어갑니다. 출력 파일명만 `again.mp4`로 바꿔 한 번 더 실행하면 캐시 재사용 횟수를 비교할 수 있습니다.
+The output file contains all 250 frames. Run the command again with `again.mp4` as the output filename to compare the cache counts.
 
-| 같은 프로젝트에서 실행한 작업 | 캐시 재사용 `reused` | 다시 렌더링 `rendered` |
+| Render | Chunks reused (`reused`) | Chunks rendered (`rendered`) |
 |---|---:|---:|
-| 엔딩 자막 수정 후 출력 | 3 | 2 |
-| 같은 설정으로 변경 없이 다시 출력 | 5 | 0 |
+| After the caption edit | 3 | 2 |
+| Again with no changes | 5 | 0 |
 
 <a id="agents"></a>
 
-## AI 에이전트에 연결하기
+## Agent workflow
 
-셸을 실행할 수 있는 에이전트에 프로젝트 경로와 아래 지침을 전달하세요. 영상 편집은 로컬에서 실행됩니다. 외부 모델에 전달할 텍스트나 미리보기는 에이전트에서 선택하세요.
+Give a shell-capable agent the project path, the edit request, and these instructions. Frehm processes media locally. Your agent controls which text or previews it sends to an external model.
 
 ```text
-1. frehm query로 필요한 트랙과 프레임만 조회해 ID, 원래 값, rev를 읽는다.
-2. 대상이 하나일 때만 frehm edit --expected-revision에 조회한 rev를 넘긴다.
-3. --response-mode delta로 changed_clips와 dirty_frame_ranges를 확인한다.
-4. FREHM_E_REVISION_CONFLICT가 나오면 다시 조회한다.
-   대상 ID나 원래 값이 바뀌었다면 멈춘다. 상대 이동은 자동 재시도하지 않는다.
-5. frehm preview로 수정한 프레임을 확인한 뒤 새 파일명으로 렌더링한다.
+1. Use frehm query to read only the relevant tracks and frames.
+   Record the clip ID, original value, and project rev.
+2. If exactly one clip matches, pass that rev to frehm edit
+   with --expected-revision.
+3. Use --response-mode delta. Check changed_clips and dirty_frame_ranges.
+4. On FREHM_E_REVISION_CONFLICT, query again. Stop if the clip ID
+   or original value changed. Never retry a relative move automatically.
+5. Check an affected frame with frehm preview, then render to a new file.
 ```
 
-- **여러 변경을 한 번에** — 컷 분할, 자막 교체, 볼륨 조절을 한 명령 배열로 보내세요. 하나라도 실패하면 전체 편집이 취소됩니다. 성공한 묶음은 `undo`와 `redo`로 되돌리거나 다시 적용할 수 있습니다.
-- **충돌 시 재시도** — [Python 예제](examples/agent_reedit_price.py)는 대상 자막의 ID와 원문이 그대로일 때만 텍스트 수정을 재시도합니다. 상대 좌표 이동은 중복 적용을 피하기 위해 자동으로 반복하지 않습니다.
-- **도구 응답 크기** — [12회 편집 비교 실험](docs/phase5_agent_efficiency_report.md)에서 전체 응답을 받던 방식의 누적 토큰은 144,050개였습니다. 선택 조회와 변경분 응답, 간결한 렌더 결과를 조합하면 28,337개였습니다. 이전 구현에서 대화 이력을 포함해 `o200k_base`로 측정한 수치입니다.
+- **Batch related edits.** Split a clip, change a caption, and adjust the volume in one command array. If any operation fails, the entire edit rolls back. Use `undo` and `redo` to revisit a successful batch.
+- **Handle conflicts.** The [Python example](examples/agent_reedit_price.py) retries a text edit only when the same clip still matches and its original text is intact. It avoids repeating relative moves that could shift an overlay twice.
+- **Limit tool output.** In a [12-edit benchmark on an earlier implementation (Korean)](docs/phase5_agent_efficiency_report.md), selective queries, deltas, and concise render results reduced the total from 144,050 tokens to 28,337. Both runs included conversation history and used the `o200k_base` tokenizer.
 
-## 내 영상으로 시작하기
+## Try your own footage
 
-저장소의 [편집 스크립트](examples/edit_my_video.sh)에 4초 이상의 MP4를 지정하세요. 아래 명령은 저장소 루트에서 실행합니다. 원본의 첫 4초를 잘라 두 컷으로 나누고 자막을 입힙니다. 배경음악을 섞으려면 `""` 자리에 WAV 경로를 넣으세요.
+From the repository root, give the [editing script](examples/edit_my_video.sh) an MP4 at least four seconds long. It splits the first four seconds into two shots and adds a caption. Replace `""` with the path to a WAV file to mix in background music.
 
 ```sh
 SUB_TEXT="Seoul at dusk" \
   sh examples/edit_my_video.sh ./my_clip.mp4 "" ./my_frehm_edit
 ```
 
-결과는 `my_frehm_edit/my_final.mp4`입니다. 다음 편집은 같은 폴더의 `project.json`에서 이어가세요.
+Open `my_frehm_edit/my_final.mp4` to watch the result. Keep editing with `project.json` in the same directory.
 
-| 작업 | 명령 |
+| Task | Commands |
 |---|---|
-| 프로젝트 준비와 검사 | `init` · `demo` · `inspect` · `validate` |
-| 타임라인 조회와 편집 | `query` · `edit` · `undo` · `redo` |
-| 프레임 확인, 재생, 내보내기 | `preview` · `play` · `render` |
-| 캐시와 실행 환경 관리 | `cache` · `backends` |
+| Create and check a project | `init` · `demo` · `inspect` · `validate` |
+| Read and edit the timeline | `query` · `edit` · `undo` · `redo` |
+| Preview, play, and export | `preview` · `play` · `render` |
+| Inspect the cache and available backends | `cache` · `backends` |
 
-[한국어 가이드](docs/frehm_quickstart_ko.md) · [자동화 예제](examples/README.md) · [프로젝트 JSON v1](docs/frehm_project_format.md) · [문제 신고와 복구](docs/public_beta_support_and_rollback.md)
+[Full guide](docs/frehm_quickstart_en.md) · [Examples (KO)](examples/README.md) · [Project JSON v1 (KO)](docs/frehm_project_format.md) · [Troubleshooting and recovery (KO)](docs/public_beta_support_and_rollback.md)
 
-## 베타와 라이선스
+## Beta and license
 
-한글·영문 비트맵 글꼴을 내장합니다. 가변 프레임 레이트를 유지하는 모드는 오디오 없는 MKV만 지원합니다. Mac 설치 패키지의 서명·공증과 별도 기기 검증은 [베타 검증 현황](docs/public_beta_readiness_and_pilot.md)에서 확인하세요.
+Frehm includes English and Korean bitmap fonts. Variable frame rate passthrough supports silent MKV output only. See the [Mac beta checklist (Korean)](docs/public_beta_readiness_and_pilot.md) for signing, notarization, and testing on a second Mac.
 
-**Source available** · Frehm으로 만든 영상은 판매, 유료 납품, 광고 및 수익화에 사용할 수 있습니다. Frehm이나 수정판 자체를 판매하거나 상용 앱·유료 API에 넣으려면 별도 허락이 필요합니다.
+**Source available.** You can sell, deliver, and monetize the media you create with Frehm, including client work and ads. Selling Frehm or a modified version, embedding it in a commercial product, or offering it as a paid API requires separate permission.
 
-[사용 범위](docs/license_ko.md) · [License](LICENSE) · [제3자 고지](THIRD_PARTY_NOTICES.md) · [기여 방법](CONTRIBUTING.md) · [보안 제보](SECURITY.md)
+[License](LICENSE) · [Usage guide (KO)](docs/license_ko.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
