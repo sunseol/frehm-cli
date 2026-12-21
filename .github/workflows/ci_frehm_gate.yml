@@ -84,6 +84,11 @@ jobs:
           cargo test --workspace
           cargo build --release --workspace
 
+      - name: Verify first-cut CLI outputs
+        env:
+          FREHM_BIN: ${{ github.workspace }}/rust/target/release/frehm
+        run: bash tests/integration/test_first_cut.sh
+
       - name: Set up Python 3.12 (verification harness only; Rust product has zero Python dependency)
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
