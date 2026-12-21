@@ -28,13 +28,17 @@ brew install sunseol/tap/frehm
 
 Apple Silicon(macOS 12 이상)과 Linux(glibc 기반 x86_64·ARM64)에서는 Rust 설치 없이 [미리 빌드한 코어](https://github.com/sunseol/homebrew-tap/releases)를 로컬 FFmpeg와 연결합니다. 그 외 환경에서는 [설치 스크립트](install.sh)가 소스에서 빌드합니다. `--setup`은 Bash·Zsh 설정에 PATH를 추가하며 Linux에서는 `sudo`가 필요할 수 있습니다.
 
-**첫 영상 만들기**
+### 내 영상으로 시작하기
+
+`여행.mov`를 내 MP4 또는 MOV 파일명으로 바꾸세요. 터미널에 `frehm start `까지 입력한 뒤 파일을 끌어다 놓아도 됩니다.
 
 ```sh
-frehm demo --fast --output-dir ./frehm_demo
+frehm start "여행.mov" --text "여행 첫날"
 ```
 
-`frehm_demo/demo_final.mp4`를 열어보세요. [설치 옵션과 제거 방법](docs/frehm_quickstart_ko.md#install) · [English installation guide](docs/frehm_quickstart_en.md#install)
+`frehm-edit/final.mp4`를 열어보세요. 첫 5초에 페이드와 자막이 들어갑니다. 영상이 짧으면 전체를 사용합니다. 다시 실행하면 새 폴더에 저장됩니다. [다른 장면 선택과 자막 수정](docs/frehm_quickstart_ko.md#first-cut)
+
+[설치 옵션과 제거 방법](docs/frehm_quickstart_ko.md#install) · [English installation guide](docs/frehm_quickstart_en.md#install)
 
 ## 같은 원본 프로젝트에서 가격 자막만 다시 내보내기
 

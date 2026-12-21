@@ -67,6 +67,9 @@ export PATH="$prefix/bin:$PATH"
 frehm --version
 frehm demo --fast --output-dir demo >/dev/null
 frehm validate demo/project.json --check-assets >/dev/null
+frehm start demo/demo_final.mp4 --text "첫 편집" >/dev/null
+frehm validate frehm-edit/project.json --check-assets >/dev/null
+[[ -s frehm-edit/final.mp4 && -s frehm-edit/preview.png ]]
 [[ -s $prefix/LICENSE && -s $prefix/THIRD_PARTY_NOTICES.md ]]
 PATH="$work/mock:$PATH" sh "$installer" --setup
 [[ ! -e $prefix/backup && $(grep -c '# Frehm CLI' "$profile") == 1 ]]
@@ -80,5 +83,5 @@ grep -q 'FREHM_INSTALL_E_MODIFIED_FILE' modified.log
 grep -q changed "$prefix/LICENSE"
 cp saved "$prefix/LICENSE"
 sh "$installer" --uninstall
-[[ ! -e $prefix/bin/frehm && -s demo/project.json ]]
+[[ ! -e $prefix/bin/frehm && -s demo/project.json && -s frehm-edit/final.mp4 ]]
 PATH=/usr/bin:/bin bash -c '. "$1" && [[ $KEEP_ME == yes && $PATH == /usr/bin:/bin ]]' bash "$profile"

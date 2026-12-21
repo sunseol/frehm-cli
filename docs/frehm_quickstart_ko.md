@@ -14,7 +14,7 @@ macOS 12 이상에서 Homebrew와 Xcode 명령줄 도구가 준비되면 아래 
 brew install sunseol/tap/frehm
 ```
 
-이제 아래의 **첫 영상 만들기**로 이동하세요. 업데이트는 `brew upgrade sunseol/tap/frehm`, 제거는 `brew uninstall sunseol/tap/frehm`으로 합니다. 기존 설치에서 전환할 때는 `type -a frehm`으로 어떤 버전이 먼저 실행되는지 확인하세요.
+이제 아래의 [첫 영상 만들기](#first-cut)로 이동하세요. 업데이트는 `brew upgrade sunseol/tap/frehm`, 제거는 `brew uninstall sunseol/tap/frehm`으로 합니다. 기존 설치에서 전환할 때는 `type -a frehm`으로 어떤 버전이 먼저 실행되는지 확인하세요.
 
 ### Ubuntu·Debian 또는 Mac에서 스크립트로 설치
 
@@ -30,14 +30,31 @@ Bash 또는 Zsh에서 `curl`을 사용합니다. Ubuntu·Debian은 `apt`, Mac은
 - 실행 파일은 `~/.local/frehm/bin/frehm`에 설치됩니다. 명령 마지막의 `export`로 지금 열린 터미널에서도 바로 실행할 수 있습니다. 다음 터미널을 위해 Bash 또는 Zsh 설정에 PATH를 한 번 추가합니다. 설정 파일이 심볼릭 링크라면 안내된 PATH를 직접 추가하세요.
 - 도구와 셸 설정을 직접 관리한다면 위 명령에서 `--setup`을 `--install`로 바꾸세요. Rust와 Cargo가 이미 있고 전체 소스를 빌드하려면 `--source`를 사용하세요.
 
+<a id="first-cut"></a>
+
 ### 첫 영상 만들기
 
+영상이 있는 폴더에서 아래 명령의 `여행.mov`를 내 MP4 또는 MOV 파일명으로 바꾸세요. 다른 폴더의 영상도 쓸 수 있습니다. 터미널에 `frehm start `까지 입력한 뒤 파일을 끌어다 놓으면 경로를 직접 입력할 필요가 없습니다.
+
 ```sh
-frehm --version
-frehm demo --fast --output-dir ./frehm_demo
+frehm start "여행.mov" --text "여행 첫날"
 ```
 
-`frehm_demo/demo_final.mp4`를 확인하세요. 아래 1.2의 자막 조회부터 이어서 편집할 수 있습니다. 데모를 다시 만들 때는 새 폴더를 지정하세요.
+**`frehm-edit/final.mp4`를 열어보세요.** 앞 5초에 짧은 페이드와 자막이 들어갑니다. 영상이 더 짧으면 전체를 사용합니다. 자막 없이 자르려면 `--text "여행 첫날"`을 생략하세요.
+
+- **다른 장면을 고르려면** `frehm start "여행.mov" --start 2.5 --duration 3`을 실행하세요. 2.5초부터 최대 3초를 잘라 새 폴더 `frehm-edit-2`에 저장합니다. 원본과 이전 편집본은 유지됩니다.
+- **결과를 찾으려면** 터미널에 표시된 `output_path`를 확인하세요. 현재 작업 폴더에 저장되며 `--output-dir "새 폴더"`로 아직 없는 폴더를 지정할 수도 있습니다.
+- **다시 편집하려면** `project.json`과 선택한 구간의 작업용 복사본 `clip.mov`를 함께 보관하세요. `preview.png`는 중간 프레임입니다. 결과는 초당 30프레임, 긴 변 최대 1280픽셀입니다.
+
+첫 명령으로 만든 프로젝트의 자막만 바꾸고 다른 MP4로 저장해 보세요. 첫 프로젝트의 버전은 1입니다.
+
+```sh
+frehm edit frehm-edit/project.json --expected-revision 1 --response-mode delta \
+  --commands '[{"op":"edit_subtitle","clip_id":"caption","text":"서울의 밤"}]'
+frehm render frehm-edit/project.json --output frehm-edit/second.mp4
+```
+
+`start`를 찾지 못하면 위의 설치 방법으로 업데이트한 뒤 `frehm start --help`를 확인하세요. 직접 쓸 영상이 없다면 `frehm demo --fast --output-dir ./frehm_demo`로 예제를 만들고 1.2의 자막 조회부터 따라 해 보세요.
 
 ### 업데이트와 제거
 

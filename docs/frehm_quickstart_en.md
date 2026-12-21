@@ -14,7 +14,7 @@ With Homebrew and Xcode Command Line Tools on macOS 12 or later, run this comman
 brew install sunseol/tap/frehm
 ```
 
-Skip ahead to **Create your first video**. Use `brew upgrade sunseol/tap/frehm` to update or `brew uninstall sunseol/tap/frehm` to remove it. When switching from another installation, check `type -a frehm` to see which copy runs first.
+Skip ahead to [Create your first video](#first-cut). Use `brew upgrade sunseol/tap/frehm` to update or `brew uninstall sunseol/tap/frehm` to remove it. When switching from another installation, check `type -a frehm` to see which copy runs first.
 
 ### Script for Ubuntu, Debian or macOS
 
@@ -30,14 +30,31 @@ The [installer](../install.sh) checks the pinned source and any [prebuilt core](
 - The binary lives at `~/.local/frehm/bin/frehm`. The final `export` activates it immediately. Setup adds a PATH line once for future Bash or Zsh sessions. If your shell profile is a symlink, add the printed PATH line yourself.
 - To manage packages and profiles yourself, prepare the tools first and replace `--setup` with `--install`. Use `--source` to build the entire CLI with your existing Rust and Cargo installation.
 
+<a id="first-cut"></a>
+
 ### Create your first video
 
+Open a terminal in the folder with your video. Replace `trip.mov` with the name of your MP4 or MOV. You can also type `frehm start ` and drag the file into the terminal to insert its path.
+
 ```sh
-frehm --version
-frehm demo --fast --output-dir ./frehm_demo
+frehm start "trip.mov" --text "Day one"
 ```
 
-Open `frehm_demo/demo_final.mp4`. Continue with the subtitle query in section 1.2. Choose a fresh directory to generate another demo.
+**Open `frehm-edit/final.mp4`.** The first five seconds get short fades and your caption. Shorter videos use the entire clip. For a cut without a caption, omit `--text "Day one"`.
+
+- **Choose another scene.** Run `frehm start "trip.mov" --start 2.5 --duration 3` to take up to three seconds starting at 2.5 seconds. The next cut goes into `frehm-edit-2`. Your original and earlier edits stay intact.
+- **Find your video.** Check `output_path` in the terminal. Output goes into the current directory. Use `--output-dir "new folder"` to name a folder that does not exist yet.
+- **Keep editing.** Store `project.json` together with `clip.mov`, the working copy of the selected excerpt. The middle frame is in `preview.png`. The video is 30 fps with a long edge of up to 1280 pixels.
+
+To change the caption from the first command, edit the new project at revision 1 and render a second file.
+
+```sh
+frehm edit frehm-edit/project.json --expected-revision 1 --response-mode delta \
+  --commands '[{"op":"edit_subtitle","clip_id":"caption","text":"Seoul at night"}]'
+frehm render frehm-edit/project.json --output frehm-edit/second.mp4
+```
+
+If `start` is missing, update using the same installation method and check `frehm start --help`. If you have no video handy, run `frehm demo --fast --output-dir ./frehm_demo` and continue with the subtitle query in section 1.2.
 
 ### Update or uninstall
 
