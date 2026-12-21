@@ -10,210 +10,136 @@
 </p>
 
 <p align="center">
-  <strong>面向开发者和 AI 智能体的本地视频剪辑命令行工具</strong><br>
-  查询时间线，用 JSON 编辑，只渲染有变化的部分。
+  <strong>面向开发者和 AI 智能体的本地视频剪辑 CLI</strong><br>
+  时间线保存在 JSON 文件中。修改一条字幕，只需重新渲染受影响的分块。
 </p>
 
 <p align="center">
-  <a href="#start">快速开始</a> ·
-  <a href="#agents">接入智能体</a> ·
-  <a href="docs/frehm_project_format.md">JSON 命令规范（韩文）</a> ·
-  <a href="docs/frehm_quickstart_en.md">英文快速入门指南</a> ·
-  <a href="LICENSE">许可证</a>
+  v0.1.0-beta.1 · macOS · Linux · <a href="LICENSE">源码可用</a> ·
+  <a href="https://github.com/sunseol/frehm-cli/actions/workflows/ci_frehm_gate.yml">CI</a>
 </p>
 
-Frehm 将剪辑片段、字幕、叠加层和混音设置保存在同一个 `project.json` 文件中。脚本和 AI 智能体可以只查询需要的片段，用 JSON 命令编辑，再查看有变化的帧。
+## 安装
 
-**“只把片尾字幕改成 ‘See you next Friday!’。”**
-
-智能体查到片尾字幕的 ID 和项目当前的修订号后，就能用一条命令改好字幕。
-
-```sh
-frehm edit project.json --expected-revision 0 --response-mode delta \
-  --commands '[{
-    "op": "edit_subtitle",
-    "clip_id": "sub_outro",
-    "text": "See you next Friday!"
-  }]'
-```
-
-`delta` 响应会列出改动的字段和受影响的帧范围。以下节选自实际响应。
-
-```json
-{
-  "revision": 1,
-  "changed_clips": [
-    { "id": "sub_outro", "change": "modified", "fields": ["text"] }
-  ],
-  "dirty_frame_ranges": [[182, 244]]
-}
-```
-
-视频共有 250 帧，片尾字幕出现在**第 182 至 243 帧**。下面的示例将视频按每段 50 帧分成五段，只需重新渲染最后两段。
-
-<a id="start"></a>
-
-## 快速开始
-
-**v0.1.0-beta.1** · Apple Silicon Mac · Linux x86_64 和 ARM64
-
-Frehm 的构建不依赖外部 Rust crate，媒体处理使用 FFmpeg。运行 Frehm 无需 Python。
-
-在已安装 Homebrew 和 Xcode 命令行工具的 **Apple Silicon Mac** 上，运行以下命令即可安装。
+**macOS** · 需要 Apple Silicon、macOS 12 或更高版本、Homebrew 和 Xcode 命令行工具
 
 ```sh
 brew install sunseol/tap/frehm
 ```
 
-在 **Ubuntu、Debian 或其他 Mac** 上，请在 Bash 或 Zsh 中运行以下命令。Linux 需要 `apt`，Mac 需要 Homebrew 和 Xcode 命令行工具。
+**Ubuntu / Debian** · 支持 x86_64 或 ARM64，需要 Bash 或 Zsh，并已安装 `curl`
 
 ```sh
-(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
+(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh \
+  | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
 ```
 
-在 Apple Silicon Mac（macOS 12 及以上版本）及使用 glibc 的 x86_64 或 ARM64 Linux 上，安装时会将[预编译的核心程序](https://github.com/sunseol/homebrew-tap/releases)与本机的 FFmpeg 链接，无需安装 Rust。在其他环境中，[安装脚本](install.sh)会从源码构建。`--setup` 会将程序路径加入 Bash 或 Zsh 配置中的 PATH，在 Linux 上可能需要 `sudo`。[安装选项与卸载方法（韩文）](docs/frehm_quickstart_ko.md#install) · [英文安装指南](docs/frehm_quickstart_en.md#install)
+`--setup` 会安装缺少的工具，更新 shell 的 PATH。安装时可能需要 `sudo` 权限。[安装选项与卸载方法](docs/frehm_quickstart_en.md#install)
+
+<a id="start"></a>
+
+## 快速开始
+
+**试用示例**时，在新目录中运行以下命令。Frehm 会在本地生成视频素材、字幕和音频。
+
+```sh
+frehm demo --fast --output-dir ./demo
+```
+
+打开 `demo/demo_final.mp4` 查看成片。要编辑时间线，请打开 `demo/project.json`。
+
+**使用自己的素材**前，先确认 `frehm --help` 列出了 `start` 命令。将 `clip.mov` 替换为你的 MP4 或 MOV 文件。
+
+```sh
+frehm start "clip.mov" --text "Seoul at dusk"
+```
+
+打开 `frehm-edit/final.mp4` 即可看到带字幕和淡入淡出效果的前五秒。如果素材不足五秒，则保留整段。每次运行都会创建一个新文件夹。
+
+## 为什么选择 Frehm？
+
+- **按帧剪辑。** 在同一个 `project.json` 文件中裁剪片段、调整叠加层位置、设置字幕起止时间并混音。
+- **预览局部改动。** 导出前，可将单帧预览为 PNG 图片，或将一小段预览为 MP4 视频。
+- **整批撤销。** 同一请求中的编辑要么全部成功，要么全部回滚。用 `undo` 撤销，用 `redo` 重做。
+- **离线工作。** Rust 命令行工具通过 FFmpeg 在本地处理媒体，无需 Python。
+
+<a id="agents"></a>
+
+## 面向 AI 智能体
+
+**查询 → 编辑 → 预览 → 渲染** · 在运行示例的目录中，把下面的任务交给能执行 shell 命令的智能体。
+
+```text
+在 demo/project.json 中，只把片尾字幕改为“See you next Friday!”。
+用 frehm query 查找第 210 帧的字幕，读取其 ID、文本和修订号 rev。
+如果恰好有一个匹配的片段，就用 frehm edit 编辑，带上 --expected-revision <rev>
+和 --response-mode delta。遇到冲突或意外改动时立即停止。
+预览第 210 帧，然后渲染到 demo/final.mp4。保留原始 MP4 文件。
+```
 
 <details>
-<summary><strong>从源码构建</strong> · 需要 Rust 1.85 或更高版本、C 编译器、pkg-config 和 FFmpeg</summary>
+<summary>在终端中执行相同的编辑</summary>
 
-准备好 `rustc` 和 `cargo` 后，按操作系统安装 FFmpeg 及其开发头文件。
-
-**macOS** 需要 Xcode 命令行工具和 Homebrew。
+在刚生成的示例中，查询返回的字幕 ID 为 `sub_outro`，修订号为 `0`。编辑前请核对这两个值。渲染前请打开 `demo/check.png` 查看效果。
 
 ```sh
-brew install ffmpeg pkg-config
+frehm query demo/project.json --sections clips --track-kind subtitle \
+  --frame-range 210:211 --fields id,text --compact-json
+
+frehm edit demo/project.json --expected-revision 0 --response-mode delta \
+  --commands '[{"op":"edit_subtitle","clip_id":"sub_outro","text":"See you next Friday!"}]'
+
+frehm preview demo/project.json --frame 210 --scale 1 --output demo/check.png
 ```
 
-**Ubuntu / Debian**
-
 ```sh
-sudo apt-get install -y ffmpeg pkg-config gcc libc6-dev \
-  libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
-```
-
-克隆仓库并构建，然后将生成的可执行文件所在目录加入当前 shell 的 PATH。
-
-```sh
-git clone https://github.com/sunseol/frehm-cli.git
-cd frehm-cli
-(cd rust && cargo build --release --locked --workspace)
-export PATH="$PWD/rust/target/release:$PATH"
-frehm --version
+frehm render demo/project.json --cache-dir demo/cache --chunk-frames 50 \
+  --preset veryfast --crf 18 --output demo/final.mp4 --concise
 ```
 
 </details>
+
+参见[编辑发生冲突时如何安全重试](examples/agent_reedit_price.py)。智能体可以控制向外部模型发送哪些文本和预览内容。
+
+## 性能
+
+**渲染缓存。** 示例共 250 帧，分为 5 块，每块 50 帧。片尾字幕覆盖第 182 至 243 帧，因此只需重新渲染最后两块。
+
+| 使用上述设置渲染 | 复用块数 | 渲染块数 |
+|---|---:|---:|
+| 修改字幕后 | 3 | 2 |
+| 更换输出文件名后再次渲染 | 5 | 0 |
+
+**智能体的 token 用量。** 在[针对早期 Python 实现的 12 次编辑基准测试（韩文）](docs/phase5_agent_efficiency_report.md)中，按需查询和精简响应将 token 用量从 **144,050 降至 28,337**。两次测试都使用 `o200k_base` 统计用量，并将对话历史计入总数。
+
+## 命令
+
+| 任务 | 命令 |
+|---|---|
+| 创建项目 | `start` · `demo` · `init` |
+| 查看媒体信息、检查项目 | `inspect` · `validate` |
+| 读取和编辑时间线 | `query` · `edit` · `undo` · `redo` |
+| 预览和导出 | `preview` · `play` · `render` |
+| 检查缓存和渲染后端 | `cache` · `backends` |
+
+## 文档
+
+[快速入门（英文）](docs/frehm_quickstart_en.md) · [韩文指南](docs/frehm_quickstart_ko.md) · [示例（韩文）](examples/README.md) · [项目 JSON 格式（韩文）](docs/frehm_project_format.md) · [故障排查（韩文）](docs/public_beta_support_and_rollback.md)
 
 <a id="docker"></a>
 
 <details>
-<summary><strong>使用 Docker 运行</strong> · 适用于本机未安装 Rust 的情况</summary>
-
-在仓库根目录运行以下命令。首次构建需要联网。容器会在断网状态下运行一个独立的字幕编辑示例，并将结果保存到 `frehm_docker_work/result/project/`。
+<summary>在仓库根目录构建 Docker 镜像</summary>
 
 ```sh
 COPYFILE_DISABLE=1 tar --format=ustar -cf - Dockerfile rust scripts/source_preview.sh examples/edit_my_video.sh LICENSE THIRD_PARTY_NOTICES.md \
   | docker build -t frehm-local:v0.1.0-beta.1 -
-
-WORK_DIR="$PWD/frehm_docker_work"
-mkdir -p "$WORK_DIR"
-docker run --rm --network none --read-only --tmpfs /tmp \
-  --user "$(id -u):$(id -g)" -v "$WORK_DIR:/work" \
-  --entrypoint /bin/sh frehm-local:v0.1.0-beta.1 \
-  /usr/local/share/frehm/source_preview.sh \
-    --frehm-bin /usr/local/bin/frehm --output-dir /work/result
 ```
-
-[继续用 Docker 编辑（韩文）](docs/frehm_quickstart_ko.md) · 分享镜像前，请查看 [FFmpeg 等第三方组件的分发条款](THIRD_PARTY_NOTICES.md)。
 
 </details>
 
-## 在终端修改片尾字幕
+## 参与贡献与许可证
 
-### 1. 找到字幕
+请阅读[贡献指南](CONTRIBUTING.md)，或[报告安全问题](SECURITY.md)。
 
-使用本机安装的 `frehm` 创建示例项目和缓存，再查询第 210 帧所显示字幕的 ID 和文本。如果 `frehm_demo` 已存在，请换一个新目录名。
-
-```sh
-frehm demo --fast --output-dir ./frehm_demo
-cd frehm_demo
-frehm query project.json --sections clips --track-kind subtitle \
-  --frame-range 210:211 --fields id,text --compact-json
-```
-
-### 2. 修改字幕并预览一帧
-
-把查询结果中的 `rev` 传给 `--expected-revision`，把目标片段的 `id` 填入 `clip_id`。下面的值适用于刚创建的示例项目。编辑其他项目时，请使用实际查到的值。
-
-```sh
-frehm edit project.json --expected-revision 0 --response-mode delta \
-  --commands '[{
-    "op": "edit_subtitle",
-    "clip_id": "sub_outro",
-    "text": "See you next Friday!"
-  }]'
-
-frehm preview project.json --frame 210 --scale 1 --output check.png
-```
-
-打开 `check.png` 检查字幕。此时项目修订号已变为 1，再次运行同一条编辑命令会得到 `FREHM_E_REVISION_CONFLICT`，项目会保持原样。
-
-### 3. 只重新渲染有变化的片段
-
-```sh
-frehm render project.json --cache-dir cache --chunk-frames 50 \
-  --preset veryfast --crf 18 --output final.mp4 --concise
-```
-
-`final.mp4` 包含全部 250 帧。只把输出文件名改为 `again.mp4` 再运行一次，即可对比两次渲染复用的缓存段数。
-
-| 在同一项目上执行的操作 | 复用缓存的段数 `reused` | 重新渲染的段数 `rendered` |
-|---|---:|---:|
-| 修改片尾字幕后导出 | 3 | 2 |
-| 使用相同设置直接再次导出 | 5 | 0 |
-
-<a id="agents"></a>
-
-## 接入 AI 智能体
-
-将项目路径和以下指令交给能执行 shell 命令的智能体。视频剪辑在本机完成，你可以在智能体中选择哪些文本或预览图可以发给外部模型。
-
-```text
-1. 用 frehm query 只查询需要的轨道和帧，读取 ID、原值和 rev。
-2. 仅当目标唯一时才编辑。运行 frehm edit 时，把查到的 rev 传给 --expected-revision。
-3. 使用 --response-mode delta，检查响应中的 changed_clips 和 dirty_frame_ranges。
-4. 如果遇到 FREHM_E_REVISION_CONFLICT，重新查询。
-   如果目标 ID 或原值已改变，就停止编辑。不要自动重试相对移动操作。
-5. 用 frehm preview 检查修改后的帧，再用新的文件名渲染输出。
-```
-
-- **批量编辑**：将拆分片段、替换字幕、调整音量等操作放在同一个命令数组中提交。只要有一项失败，整批编辑就会取消。成功后可用 `undo` 撤销整批操作，也可用 `redo` 重新应用。
-- **冲突重试**：[Python 示例](examples/agent_reedit_price.py)仅在目标字幕的 ID 和原文都未改变时重试文本编辑。为避免重复移动，不会自动重试相对位移操作。
-- **工具响应大小**：在一项包含 [12 次编辑的对比实验（韩文）](docs/phase5_agent_efficiency_report.md)中，每次接收完整响应累计消耗了 144,050 个 token。改为按需查询、只接收变更内容并精简渲染结果后，累计消耗为 28,337 个 token。数据来自早期实现，使用 `o200k_base` 计数，包含对话历史。
-
-## 编辑自己的视频
-
-在仓库根目录运行以下命令，将一段至少 4 秒的 MP4 交给[编辑脚本](examples/edit_my_video.sh)。脚本会截取前 4 秒，分成两个片段并添加字幕。要混入背景音乐，请把 `""` 换成 WAV 文件路径。
-
-```sh
-SUB_TEXT="Seoul at dusk" \
-  sh examples/edit_my_video.sh ./my_clip.mp4 "" ./my_frehm_edit
-```
-
-成片保存在 `my_frehm_edit/my_final.mp4`。要继续编辑，请使用同一目录下的 `project.json`。
-
-| 操作 | 命令 |
-|---|---|
-| 创建和检查项目 | `init` · `demo` · `inspect` · `validate` |
-| 查询和编辑时间线 | `query` · `edit` · `undo` · `redo` |
-| 检查帧、播放和导出 | `preview` · `play` · `render` |
-| 管理缓存和运行环境 | `cache` · `backends` |
-
-[韩文指南](docs/frehm_quickstart_ko.md) · [自动化示例（韩文说明）](examples/README.md) · [项目 JSON v1 规范（韩文）](docs/frehm_project_format.md) · [问题报告与恢复（韩文）](docs/public_beta_support_and_rollback.md)
-
-## 测试版与许可证
-
-Frehm 内置支持韩文和英文的点阵字体。保留可变帧率的模式仅支持无音轨的 MKV。Mac 安装包的签名、公证及独立设备验证情况见[测试版验证记录（韩文）](docs/public_beta_readiness_and_pilot.md)。
-
-**源码可用（Source available）**。你可以销售用 Frehm 制作的视频、向付费客户交付成片，也可以将视频用于广告或其他变现用途。销售 Frehm 软件本身或其修改版、将其集成到商业应用或通过付费 API 提供其功能，均须另行获得许可。
-
-[使用范围（韩文）](docs/license_ko.md) · [许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md) · [贡献指南](CONTRIBUTING.md) · [安全问题报告](SECURITY.md)
+根据 [Frehm 许可证](LICENSE)，你可以将自己创作的媒体作品用于商业用途。销售 Frehm、将其集成到商业产品中或以付费服务形式提供 Frehm，均需另行获得许可。另见[第三方声明](THIRD_PARTY_NOTICES.md)。

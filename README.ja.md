@@ -11,209 +11,135 @@
 
 <p align="center">
   <strong>開発者と AI エージェントのためのローカル動画編集 CLI</strong><br>
-  タイムラインを検索し、JSON で編集。変更した区間だけをレンダリング。
+  タイムラインは JSON で管理します。字幕を 1 つ変えたら、その字幕が表示される区間だけを再レンダリングできます。
 </p>
 
 <p align="center">
-  <a href="#start">クイックスタート</a> ·
-  <a href="#agents">エージェント連携</a> ·
-  <a href="docs/frehm_project_format.md">JSON コマンド仕様（韓国語）</a> ·
-  <a href="docs/frehm_quickstart_en.md">英語ガイド</a> ·
-  <a href="LICENSE">ライセンス</a>
+  v0.1.0-beta.1 · macOS · Linux · <a href="LICENSE">ソース公開</a> ·
+  <a href="https://github.com/sunseol/frehm-cli/actions/workflows/ci_frehm_gate.yml">CI</a>
 </p>
 
-Frehm はカット、字幕、オーバーレイ、音声ミックスを 1 つの `project.json` に保存します。スクリプトや AI エージェントから、必要なクリップだけを検索し、JSON コマンドで編集して、変更したフレームを確認できます。
+## インストール
 
-**「エンディングの字幕だけ『See you next Friday!』に変えて」**
-
-エージェントが字幕の ID とプロジェクトの現在のリビジョンを取得すれば、次のコマンドで字幕を書き換えられます。
-
-```sh
-frehm edit project.json --expected-revision 0 --response-mode delta \
-  --commands '[{
-    "op": "edit_subtitle",
-    "clip_id": "sub_outro",
-    "text": "See you next Friday!"
-  }]'
-```
-
-`delta` 応答には、変更したフィールドと影響を受けるフレーム範囲が含まれます。実際の応答から一部を抜粋します。
-
-```json
-{
-  "revision": 1,
-  "changed_clips": [
-    { "id": "sub_outro", "change": "modified", "fields": ["text"] }
-  ],
-  "dirty_frame_ranges": [[182, 244]]
-}
-```
-
-全 250 フレームのうち、エンディングの字幕が表示されるのは **182〜243 番**です。以下の例では、50 フレームずつに分けた 5 区間のうち、最後の 2 区間だけを再レンダリングします。
-
-<a id="start"></a>
-
-## クイックスタート
-
-**v0.1.0-beta.1** · macOS（Apple Silicon）· Linux（x86_64、ARM64）
-
-Frehm は外部の Rust クレートを使わずにビルドでき、メディア処理には FFmpeg を使います。Python ランタイムは不要です。
-
-**Apple Silicon 搭載の Mac** で Homebrew と Xcode コマンドラインツールを使っている場合は、次の 1 行でインストールできます。
+**macOS** · Apple Silicon、macOS 12 以降、Homebrew、Xcode コマンドラインツール
 
 ```sh
 brew install sunseol/tap/frehm
 ```
 
-**Ubuntu、Debian、その他の Mac** では、Bash または Zsh で次のコマンドを実行してください。Linux では `apt`、Mac では Homebrew と Xcode コマンドラインツールが必要です。
+**Ubuntu / Debian** · x86_64 または ARM64、Bash または Zsh、`curl`
 
 ```sh
-(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
+(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh \
+  | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
 ```
 
-Apple Silicon（macOS 12 以降）と glibc ベースの Linux（x86_64、ARM64）では、[ビルド済みのコア](https://github.com/sunseol/homebrew-tap/releases)をローカルの FFmpeg にリンクするので、Rust のインストールは不要です。それ以外の環境では[インストールスクリプト](install.sh)がソースからビルドします。`--setup` は Bash・Zsh の設定に PATH を追加します。Linux では `sudo` が必要な場合があります。[インストールオプションとアンインストール手順（韓国語）](docs/frehm_quickstart_ko.md#install) · [インストールガイド（英語）](docs/frehm_quickstart_en.md#install)
+`--setup` は不足しているツールをインストールし、シェルの PATH を更新します。`sudo` を求められる場合があります。[インストールオプションとアンインストール手順](docs/frehm_quickstart_en.md#install)
+
+<a id="start"></a>
+
+## クイックスタート
+
+**サンプルを試す**には、新しいディレクトリで次のコマンドを実行します。Frehm が映像・字幕・音声をローカルで生成します。
+
+```sh
+frehm demo --fast --output-dir ./demo
+```
+
+`demo/demo_final.mp4` を再生してください。タイムラインは `demo/project.json` で編集できます。
+
+**自分の動画を使う**には、`frehm --help` に `start` が表示されることを確認し、`clip.mov` を手元の MP4 または MOV ファイルのパスに置き換えます。
+
+```sh
+frehm start "clip.mov" --text "Seoul at dusk"
+```
+
+`frehm-edit/final.mp4` を開くと、冒頭の 5 秒間（5 秒未満なら全編）をフェードと字幕付きで確認できます。実行するたびに新しいフォルダーが作成されます。
+
+## Frehm の特長
+
+- **フレーム単位で編集。** クリップのカット、オーバーレイの配置、字幕の表示タイミング、音声ミックスを 1 つの `project.json` で指定できます。
+- **変更箇所を確認。** 書き出す前に、1 フレームを PNG で、短い区間を MP4 でプレビューできます。
+- **まとめて取り消し。** 1 回のリクエストに含まれる編集はすべて一緒に適用され、1 件でも失敗するとすべて取り消されます。`undo` と `redo` でまとめて取り消しややり直しができます。
+- **オフラインで作業。** Rust 製の CLI が FFmpeg を使ってローカルでメディアを処理します。Python は不要です。
+
+<a id="agents"></a>
+
+## AI エージェント向け
+
+**検索 → 編集 → プレビュー → レンダリング** · デモを実行したディレクトリで、シェルを操作できるエージェントに次の指示を渡してください。
+
+```text
+demo/project.json のエンディングの字幕だけを「See you next Friday!」に変更してください。
+frehm query でフレーム 210 に表示される字幕を探し、ID、テキスト、rev を確認してください。
+一致するクリップが 1 件だけなら、frehm edit に --expected-revision <rev> と
+--response-mode delta を指定して編集してください。競合や予期しない変更があれば停止してください。
+フレーム 210 をプレビューしてから demo/final.mp4 に書き出し、元の MP4 は残してください。
+```
 
 <details>
-<summary><strong>リポジトリからビルドする</strong> · Rust 1.85 以降、C コンパイラ、pkg-config、FFmpeg</summary>
+<summary>ターミナルで同じ字幕を編集する</summary>
 
-`rustc` と `cargo` を用意し、お使いの OS に合わせて FFmpeg と開発用ヘッダーをインストールしてください。
-
-**macOS** · Xcode コマンドラインツールと Homebrew が必要です。
+作成直後のデモでは、検索結果は `sub_outro`、リビジョンは `0` です。編集前に両方の値を確認してください。レンダリング前に `demo/check.png` を開いて字幕を確認します。
 
 ```sh
-brew install ffmpeg pkg-config
+frehm query demo/project.json --sections clips --track-kind subtitle \
+  --frame-range 210:211 --fields id,text --compact-json
+
+frehm edit demo/project.json --expected-revision 0 --response-mode delta \
+  --commands '[{"op":"edit_subtitle","clip_id":"sub_outro","text":"See you next Friday!"}]'
+
+frehm preview demo/project.json --frame 210 --scale 1 --output demo/check.png
 ```
 
-**Ubuntu / Debian**
-
 ```sh
-sudo apt-get install -y ffmpeg pkg-config gcc libc6-dev \
-  libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
-```
-
-リポジトリをクローンしてビルドし、現在のシェルから実行できるようにします。
-
-```sh
-git clone https://github.com/sunseol/frehm-cli.git
-cd frehm-cli
-(cd rust && cargo build --release --locked --workspace)
-export PATH="$PWD/rust/target/release:$PATH"
-frehm --version
+frehm render demo/project.json --cache-dir demo/cache --chunk-frames 50 \
+  --preset veryfast --crf 18 --output demo/final.mp4 --concise
 ```
 
 </details>
+
+[編集が競合したときに安全に再試行する例](examples/agent_reedit_price.py)も参照してください。外部モデルと共有するテキストやプレビューはエージェント側で選べます。
+
+## パフォーマンス
+
+**レンダリングキャッシュ。** デモは全 250 フレームで、50 フレームずつの 5 区間に分かれています。エンディングの字幕が表示されるのはフレーム 182〜243 なので、再レンダリングが必要なのは最後の 2 区間だけです。
+
+| 上記の設定でレンダリング | 再利用した区間数 | レンダリングした区間数 |
+|---|---:|---:|
+| 字幕を編集して書き出す | 3 | 2 |
+| 出力ファイル名だけを変えて再度書き出す | 5 | 0 |
+
+**エージェントのトークン使用量。** [以前の Python 実装で 12 回の編集を比較した実験（韓国語）](docs/phase5_agent_efficiency_report.md)では、検索対象を絞り、応答を簡潔にすると、トークン使用量が **144,050 から 28,337** に減りました。どちらも会話履歴を含めて `o200k_base` で計測した値です。
+
+## コマンド
+
+| 操作 | コマンド |
+|---|---|
+| プロジェクトを作成する | `start` · `demo` · `init` |
+| メディアを調べ、プロジェクトを検証する | `inspect` · `validate` |
+| タイムラインを検索・編集する | `query` · `edit` · `undo` · `redo` |
+| プレビュー・書き出しを行う | `preview` · `play` · `render` |
+| キャッシュとレンダリングバックエンドを確認する | `cache` · `backends` |
+
+## ドキュメント
+
+[クイックスタート（英語）](docs/frehm_quickstart_en.md) · [韓国語ガイド](docs/frehm_quickstart_ko.md) · [使用例（韓国語）](examples/README.md) · [プロジェクト JSON（韓国語）](docs/frehm_project_format.md) · [トラブルシューティング（韓国語）](docs/public_beta_support_and_rollback.md)
 
 <a id="docker"></a>
 
 <details>
-<summary><strong>Docker で実行する</strong> · ローカルに Rust がない場合</summary>
-
-リポジトリのルートで実行してください。初回のビルドにはインターネット接続が必要です。コンテナはネットワークを無効にした状態で別の字幕編集サンプルを実行し、結果を `frehm_docker_work/result/project/` に保存します。
+<summary>リポジトリのルートで Docker イメージをビルドする</summary>
 
 ```sh
 COPYFILE_DISABLE=1 tar --format=ustar -cf - Dockerfile rust scripts/source_preview.sh examples/edit_my_video.sh LICENSE THIRD_PARTY_NOTICES.md \
   | docker build -t frehm-local:v0.1.0-beta.1 -
-
-WORK_DIR="$PWD/frehm_docker_work"
-mkdir -p "$WORK_DIR"
-docker run --rm --network none --read-only --tmpfs /tmp \
-  --user "$(id -u):$(id -g)" -v "$WORK_DIR:/work" \
-  --entrypoint /bin/sh frehm-local:v0.1.0-beta.1 \
-  /usr/local/share/frehm/source_preview.sh \
-    --frehm-bin /usr/local/bin/frehm --output-dir /work/result
 ```
-
-[Docker で編集を続ける（韓国語）](docs/frehm_quickstart_ko.md) · イメージを共有する前に、[FFmpeg などの再配布条件](THIRD_PARTY_NOTICES.md)を確認してください。
 
 </details>
 
-## ターミナルでエンディングの字幕を変える
+## コントリビューションとライセンス
 
-### 1. 字幕を探す
+[コントリビューションガイド](CONTRIBUTING.md)と[セキュリティ問題の報告手順](SECURITY.md)をご覧ください。
 
-ローカルにインストールした `frehm` でサンプルプロジェクトとキャッシュを作り、210 番のフレームに表示される字幕の ID とテキストを取得します。`frehm_demo` がすでにある場合は、別のディレクトリ名を使ってください。
-
-```sh
-frehm demo --fast --output-dir ./frehm_demo
-cd frehm_demo
-frehm query project.json --sections clips --track-kind subtitle \
-  --frame-range 210:211 --fields id,text --compact-json
-```
-
-### 2. 字幕を書き換えて 1 フレーム確認する
-
-検索結果の `rev` を `--expected-revision` に、対象クリップの `id` を `clip_id` に指定します。以下の値は作成直後のデモ用です。別のプロジェクトでは、そのプロジェクトで取得した値を使ってください。
-
-```sh
-frehm edit project.json --expected-revision 0 --response-mode delta \
-  --commands '[{
-    "op": "edit_subtitle",
-    "clip_id": "sub_outro",
-    "text": "See you next Friday!"
-  }]'
-
-frehm preview project.json --frame 210 --scale 1 --output check.png
-```
-
-`check.png` を開いて字幕を確認してください。同じ編集コマンドをもう一度実行すると、リビジョンはすでに 1 なので、Frehm は `FREHM_E_REVISION_CONFLICT` を返します。プロジェクトの内容はそのままです。
-
-### 3. 変更した区間だけを再レンダリングする
-
-```sh
-frehm render project.json --cache-dir cache --chunk-frames 50 \
-  --preset veryfast --crf 18 --output final.mp4 --concise
-```
-
-`final.mp4` には全 250 フレームが含まれます。出力ファイル名だけを `again.mp4` に変えてもう一度実行すると、キャッシュを再利用した区間数を比較できます。
-
-| 同じプロジェクトでの操作 | 再利用した区間数 `reused` | 再レンダリングした区間数 `rendered` |
-|---|---:|---:|
-| エンディングの字幕を編集して出力 | 3 | 2 |
-| 同じ設定のまま変更せずに再出力 | 5 | 0 |
-
-<a id="agents"></a>
-
-## AI エージェントと連携する
-
-シェルを実行できるエージェントに、プロジェクトのパスと以下の指示を渡してください。動画の編集はローカルで実行します。外部モデルに渡すテキストやプレビューはエージェント側で選べます。
-
-```text
-1. frehm query で必要なトラックとフレームだけを検索し、ID、元の値、rev を取得する。
-2. 対象が 1 件のときだけ、取得した rev を frehm edit の --expected-revision に渡す。
-3. --response-mode delta を指定し、changed_clips と dirty_frame_ranges を確認する。
-4. FREHM_E_REVISION_CONFLICT が返ったら再度検索する。
-   対象の ID または元の値が変わっていたら停止する。相対移動は自動で再試行しない。
-5. frehm preview で編集したフレームを確認し、新しいファイル名でレンダリングする。
-```
-
-- **複数の変更をまとめる** — カットの分割、字幕の置換、音量調整を 1 つのコマンド配列にまとめて渡せます。1 件でも失敗すると、編集全体が取り消されます。成功した編集は `undo` と `redo` でまとめて取り消したり、やり直したりできます。
-- **競合時に再試行する** — [Python の例](examples/agent_reedit_price.py)では、対象の字幕の ID と元のテキストが一致する場合だけ、書き換えを再試行します。相対座標での移動は、二重に適用するのを防ぐため自動で繰り返しません。
-- **ツールの応答量を抑える** — [12 回の編集を比較した実験（韓国語）](docs/phase5_agent_efficiency_report.md)では、毎回応答をすべて受け取ると累計 144,050 トークンでした。検索対象を絞り、編集の差分と簡潔なレンダリング結果だけを受け取ると、28,337 トークンでした。いずれも以前の実装で、会話履歴を含めて `o200k_base` で計測した値です。
-
-## 自分の動画を編集する
-
-4 秒以上の MP4 を用意し、リポジトリのルートから[編集スクリプト](examples/edit_my_video.sh)を実行してください。動画の冒頭 4 秒を 2 つのカットに分け、字幕を重ねます。BGM をミックスするには、`""` の位置に WAV ファイルのパスを指定してください。
-
-```sh
-SUB_TEXT="Seoul at dusk" \
-  sh examples/edit_my_video.sh ./my_clip.mp4 "" ./my_frehm_edit
-```
-
-完成した動画は `my_frehm_edit/my_final.mp4` に保存されます。同じディレクトリの `project.json` で編集を続けられます。
-
-| 操作 | コマンド |
-|---|---|
-| プロジェクトの準備と検証 | `init` · `demo` · `inspect` · `validate` |
-| タイムラインの検索と編集 | `query` · `edit` · `undo` · `redo` |
-| フレームの確認、再生、書き出し | `preview` · `play` · `render` |
-| キャッシュと実行環境の管理 | `cache` · `backends` |
-
-[韓国語ガイド](docs/frehm_quickstart_ko.md) · [自動化の例（韓国語）](examples/README.md) · [プロジェクト JSON v1（韓国語）](docs/frehm_project_format.md) · [問題の報告と復旧（韓国語）](docs/public_beta_support_and_rollback.md)
-
-## ベータ版とライセンス
-
-内蔵のビットマップフォントで表示できる字幕は英語と韓国語です。可変フレームレートを維持するモードは、音声なしの MKV にのみ対応します。Mac 用インストールパッケージの署名・公証と別の実機での検証状況は、[ベータ版の検証状況（韓国語）](docs/public_beta_readiness_and_pilot.md)を参照してください。
-
-**ソース公開（Source available）** · Frehm で制作した動画は、販売、有償での納品、広告、収益化に利用できます。Frehm 本体や改変版を販売したり、商用アプリに組み込んだり、有料 API でその機能を提供したりするには、別途許可が必要です。
-
-[利用条件（韓国語）](docs/license_ko.md) · [ライセンス](LICENSE) · [第三者ライセンスに関する告知](THIRD_PARTY_NOTICES.md) · [コントリビューションガイド](CONTRIBUTING.md) · [セキュリティ問題の報告](SECURITY.md)
+[Frehm のライセンス](LICENSE)では、制作したメディアを商用利用できます。Frehm 本体を販売する場合、商用製品に組み込む場合、有料サービスとして提供する場合は、別途許可が必要です。[第三者ライセンスに関する告知](THIRD_PARTY_NOTICES.md)もご確認ください。
