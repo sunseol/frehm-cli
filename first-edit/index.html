@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Frehm · 첫 편집 테스트</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="study.js"></script>
+
+<header>
+  <div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true">
+    <path fill="#ed512e" d="M2 2h28l-4 7H2zM2 12h22l-4 7H2zM2 22h10l-5 8H2z"/>
+  </svg>Frehm</div>
+  <span>첫 사용 테스트</span>
+</header>
+<main>
+  <noscript>시간을 기록하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+  <section id="trial">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">5분 과제</div>
+        <h1>내 영상으로 <br>첫 편집하기</h1>
+        <p>Frehm을 설치하고 내 영상에 자막을 넣어 보세요. 새로 만든 MP4를 열어 자막이 보이면 과제 완료입니다.</p>
+      </div>
+      <img src="film.svg" width="420" height="282" alt="">
+    </div>
+    <div class="panel">
+      <div id="intro">
+        <h2>시작하기 전에</h2>
+        <p>Mac 또는 Linux 컴퓨터에서 내 MP4나 MOV 파일 하나를 준비하세요. 공식 안내만 보고 직접 진행해 주세요. 도중에 막혀도 그 지점까지 기록할 수 있습니다.</p>
+        <p>시작하면 공식 안내가 새 탭에 열립니다. 설치를 마쳤을 때와 결과를 확인했을 때 이 탭으로 돌아와 시간을 기록해 주세요.</p>
+        <a class="action" id="begin" target="_blank" rel="noopener noreferrer" href="https://github.com/sunseol/frehm-cli">공식 안내 열고 시작하기 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div id="running" hidden>
+        <div class="row"><h2 id="stage" tabindex="-1"></h2><time id="elapsed" role="timer">00:00</time></div>
+        <p id="now"></p>
+        <div class="buttons">
+          <button id="advance"></button>
+          <button class="secondary" id="stop">여기서 중단</button>
+        </div>
+        <div class="links">
+          <a href="https://github.com/sunseol/frehm-cli" rel="noopener noreferrer" target="_blank">공식 안내 다시 열기 ↗</a>
+          <button class="link" id="missed">설치 시간을 놓치고 편집까지 마쳤어요</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="review" hidden>
+    <div class="eyebrow" id="elapsedLabel"></div>
+    <h1 tabindex="-1" id="reviewTitle">어디까지 진행하셨나요?</h1>
+    <form>
+      <label>사용한 컴퓨터
+        <select name="os" required>
+          <option value="">선택하세요</option>
+          <option>Apple Silicon Mac</option><option>Intel Mac</option><option>Linux</option><option>기타 / 모름</option>
+        </select>
+      </label>
+      <label>Frehm을 처음 사용하셨나요?
+        <select name="first" required>
+          <option value="">선택하세요</option><option>처음 설치하고 사용</option><option>이미 설치했거나 사용한 적 있음</option>
+        </select>
+      </label>
+      <label>공식 안내 외에 다른 도움을 받으셨나요?
+        <select name="help" required>
+          <option value="">선택하세요</option><option>도움 없이 진행</option><option>다른 사람, 검색 또는 AI의 도움을 받음</option>
+        </select>
+      </label>
+      <label id="confirmation">내 영상으로 만든 MP4를 열어 입력한 자막까지 확인하셨나요?
+        <select name="verified" required>
+          <option value="">선택하세요</option><option>내 영상과 자막 확인</option><option>확인하지 못함 / 샘플만 사용</option>
+        </select>
+      </label>
+      <label>가장 막혔던 부분
+        <select name="friction" required>
+          <option value="">선택하세요</option><option>막힌 곳 없음</option><option>설치 방법 찾기</option><option>터미널 사용</option>
+          <option>도구 설치 또는 권한 요청</option><option>설치 후 실행</option><option>영상 파일 선택</option><option>자막 입력</option>
+          <option>영상 출력 중 오류 또는 지연</option><option>결과 파일 찾기 또는 재생</option><option>기타</option>
+        </select>
+      </label>
+      <button type="submit">내 기록 보기 →</button>
+    </form>
+  </section>
+
+  <section id="result" class="panel" hidden>
+    <div class="eyebrow">나의 첫 편집 기록</div>
+    <h1 id="outcome" tabindex="-1"></h1>
+    <p id="reason"></p>
+    <label>공유용 기록
+      <textarea id="summary" rows="9" readonly></textarea>
+    </label>
+    <p>이 기록은 자동으로 전송되지 않습니다. 공유를 원하시면 아래 기록만 복사해 테스트를 요청한 분께 전달해 주세요.</p>
+    <div class="buttons"><button id="copy">기록 복사</button><button class="secondary" id="back">응답 수정</button></div>
+    <p role="status" id="notice"></p>
+    <button class="link" id="reset">이 탭의 기록 삭제</button>
+  </section>
+  <footer>영상과 파일 경로는 수집하지 않습니다. 시간과 응답은 이 탭에만 보관됩니다.</footer>
+</main>
+</html>
