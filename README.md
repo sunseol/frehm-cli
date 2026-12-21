@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong>A local video editing CLI for developers and AI agents.</strong><br>
-  Keep your timeline in JSON. Change one caption and render only the chunks it touches.
+  Edit a JSON timeline. Render only the chunks that changed.
 </p>
 
 <p align="center">
@@ -30,8 +30,11 @@ brew install sunseol/tap/frehm
 **Ubuntu / Debian** · x86_64 or ARM64, Bash or Zsh with `curl`
 
 ```sh
-(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh \
-  | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
+(
+  set -o pipefail
+  base=https://raw.githubusercontent.com/sunseol/frehm-cli/main
+  curl -fsSL "$base/install.sh" | sh -s -- --setup
+) && export PATH="$HOME/.local/frehm/bin:$PATH"
 ```
 
 `--setup` installs missing tools and updates your shell’s PATH. It may ask for `sudo`. [Installation options and removal](docs/frehm_quickstart_en.md#install)
@@ -70,11 +73,14 @@ Open `frehm-edit/final.mp4` to see the first five seconds (or the entire clip if
 **Query → Edit → Preview → Render** · Give a shell agent this task from the directory where you ran the demo.
 
 ```text
-In demo/project.json, change only the closing caption to “See you next Friday!”
-Use frehm query to find the subtitle at frame 210. Read its ID, text and rev.
-If exactly one clip matches, use frehm edit with --expected-revision <rev>
-and --response-mode delta. Stop on a conflict or an unexpected change.
-Preview frame 210, then render to demo/final.mp4. Keep the original MP4.
+In demo/project.json, change only the closing caption
+to “See you next Friday!”
+Use frehm query to find the subtitle at frame 210.
+Read its ID, text and the project rev. Require one match.
+Run frehm edit with --expected-revision <rev> and
+--response-mode delta. Stop on conflicts or unexpected edits.
+Preview frame 210, then render to demo/final.mp4.
+Keep the original MP4.
 ```
 
 <details>
@@ -86,15 +92,19 @@ On a fresh demo the query returns `sub_outro` at revision `0`. Check those value
 frehm query demo/project.json --sections clips --track-kind subtitle \
   --frame-range 210:211 --fields id,text --compact-json
 
-frehm edit demo/project.json --expected-revision 0 --response-mode delta \
-  --commands '[{"op":"edit_subtitle","clip_id":"sub_outro","text":"See you next Friday!"}]'
+frehm edit demo/project.json --expected-revision 0 \
+  --response-mode delta \
+  --commands '[{"op":"edit_subtitle","clip_id":"sub_outro",
+                "text":"See you next Friday!"}]'
 
-frehm preview demo/project.json --frame 210 --scale 1 --output demo/check.png
+frehm preview demo/project.json --frame 210 --scale 1 \
+  --output demo/check.png
 ```
 
 ```sh
-frehm render demo/project.json --cache-dir demo/cache --chunk-frames 50 \
-  --preset veryfast --crf 18 --output demo/final.mp4 --concise
+frehm render demo/project.json --cache-dir demo/cache \
+  --chunk-frames 50 --preset veryfast --crf 18 \
+  --output demo/final.mp4 --concise
 ```
 
 </details>

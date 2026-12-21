@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong>개발자와 AI 에이전트를 위한 로컬 영상 편집 CLI</strong><br>
-  타임라인을 JSON으로 저장합니다. 자막 하나를 바꾸면 해당 구간만 다시 렌더링합니다.
+  JSON으로 편집하고 바뀐 구간만 다시 렌더링합니다.
 </p>
 
 <p align="center">
@@ -30,8 +30,11 @@ brew install sunseol/tap/frehm
 **Ubuntu / Debian** · x86_64 또는 ARM64, Bash 또는 Zsh, `curl`
 
 ```sh
-(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh \
-  | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
+(
+  set -o pipefail
+  base=https://raw.githubusercontent.com/sunseol/frehm-cli/main
+  curl -fsSL "$base/install.sh" | sh -s -- --setup
+) && export PATH="$HOME/.local/frehm/bin:$PATH"
 ```
 
 `--setup`은 필요한 도구를 설치하고 셸의 PATH에 Frehm을 추가합니다. 설치 중 `sudo` 권한을 요청할 수 있습니다. [설치 옵션과 제거 방법](docs/frehm_quickstart_ko.md#install)
@@ -70,11 +73,15 @@ frehm start "clip.mov" --text "Seoul at dusk"
 **조회 → 편집 → 미리보기 → 렌더링** · 샘플을 만든 위치에서 터미널을 사용할 수 있는 에이전트에게 아래 요청을 건네세요.
 
 ```text
-demo/project.json에서 마지막 자막만 “See you next Friday!”로 바꿔 줘.
-frehm query로 210번 프레임의 자막 ID와 텍스트, 프로젝트 rev를 확인해.
-자막이 하나일 때만 frehm edit에 --expected-revision <rev>와
---response-mode delta를 써. 충돌하거나 예상 밖의 변경이 있으면 중단해.
-210번 프레임을 미리 보고 원본 MP4는 보존한 채 demo/final.mp4로 렌더링해.
+demo/project.json에서 마지막 자막만
+“See you next Friday!”로 바꿔 줘.
+frehm query로 210번 프레임의 자막을 찾아.
+ID와 텍스트, 프로젝트 rev를 확인해.
+자막이 하나일 때만 frehm edit을 실행해.
+--expected-revision <rev>와 --response-mode delta를 써.
+충돌하거나 예상 밖의 변경이 있으면 중단해.
+210번 프레임을 미리 보고 demo/final.mp4로 렌더링해.
+원본 MP4는 그대로 둬.
 ```
 
 <details>
@@ -86,15 +93,19 @@ frehm query로 210번 프레임의 자막 ID와 텍스트, 프로젝트 rev를 �
 frehm query demo/project.json --sections clips --track-kind subtitle \
   --frame-range 210:211 --fields id,text --compact-json
 
-frehm edit demo/project.json --expected-revision 0 --response-mode delta \
-  --commands '[{"op":"edit_subtitle","clip_id":"sub_outro","text":"See you next Friday!"}]'
+frehm edit demo/project.json --expected-revision 0 \
+  --response-mode delta \
+  --commands '[{"op":"edit_subtitle","clip_id":"sub_outro",
+                "text":"See you next Friday!"}]'
 
-frehm preview demo/project.json --frame 210 --scale 1 --output demo/check.png
+frehm preview demo/project.json --frame 210 --scale 1 \
+  --output demo/check.png
 ```
 
 ```sh
-frehm render demo/project.json --cache-dir demo/cache --chunk-frames 50 \
-  --preset veryfast --crf 18 --output demo/final.mp4 --concise
+frehm render demo/project.json --cache-dir demo/cache \
+  --chunk-frames 50 --preset veryfast --crf 18 \
+  --output demo/final.mp4 --concise
 ```
 
 </details>

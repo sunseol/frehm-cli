@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong>開発者と AI エージェントのためのローカル動画編集 CLI</strong><br>
-  タイムラインは JSON で管理します。字幕を 1 つ変えたら、その字幕が表示される区間だけを再レンダリングできます。
+  JSON で編集し、変更した区間だけを再レンダリング。
 </p>
 
 <p align="center">
@@ -30,8 +30,11 @@ brew install sunseol/tap/frehm
 **Ubuntu / Debian** · x86_64 または ARM64、Bash または Zsh、`curl`
 
 ```sh
-(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh \
-  | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
+(
+  set -o pipefail
+  base=https://raw.githubusercontent.com/sunseol/frehm-cli/main
+  curl -fsSL "$base/install.sh" | sh -s -- --setup
+) && export PATH="$HOME/.local/frehm/bin:$PATH"
 ```
 
 `--setup` は不足しているツールをインストールし、シェルの PATH を更新します。`sudo` を求められる場合があります。[インストールオプションとアンインストール手順](docs/frehm_quickstart_en.md#install)
@@ -70,11 +73,15 @@ frehm start "clip.mov" --text "Seoul at dusk"
 **検索 → 編集 → プレビュー → レンダリング** · デモを実行したディレクトリで、シェルを操作できるエージェントに次の指示を渡してください。
 
 ```text
-demo/project.json のエンディングの字幕だけを「See you next Friday!」に変更してください。
-frehm query でフレーム 210 に表示される字幕を探し、ID、テキスト、rev を確認してください。
-一致するクリップが 1 件だけなら、frehm edit に --expected-revision <rev> と
---response-mode delta を指定して編集してください。競合や予期しない変更があれば停止してください。
-フレーム 210 をプレビューしてから demo/final.mp4 に書き出し、元の MP4 は残してください。
+demo/project.json の最後の字幕だけを
+「See you next Friday!」に変更してください。
+frehm query でフレーム 210 の字幕を探し、
+ID、テキスト、プロジェクトの rev を確認します。
+一致する字幕が 1 件の場合のみ、frehm edit に
+--expected-revision <rev> と --response-mode delta を指定。
+競合や予期しない変更があれば中断してください。
+フレーム 210 をプレビューし、元の MP4 を残したまま
+demo/final.mp4 に書き出してください。
 ```
 
 <details>
@@ -86,15 +93,19 @@ frehm query でフレーム 210 に表示される字幕を探し、ID、テキ�
 frehm query demo/project.json --sections clips --track-kind subtitle \
   --frame-range 210:211 --fields id,text --compact-json
 
-frehm edit demo/project.json --expected-revision 0 --response-mode delta \
-  --commands '[{"op":"edit_subtitle","clip_id":"sub_outro","text":"See you next Friday!"}]'
+frehm edit demo/project.json --expected-revision 0 \
+  --response-mode delta \
+  --commands '[{"op":"edit_subtitle","clip_id":"sub_outro",
+                "text":"See you next Friday!"}]'
 
-frehm preview demo/project.json --frame 210 --scale 1 --output demo/check.png
+frehm preview demo/project.json --frame 210 --scale 1 \
+  --output demo/check.png
 ```
 
 ```sh
-frehm render demo/project.json --cache-dir demo/cache --chunk-frames 50 \
-  --preset veryfast --crf 18 --output demo/final.mp4 --concise
+frehm render demo/project.json --cache-dir demo/cache \
+  --chunk-frames 50 --preset veryfast --crf 18 \
+  --output demo/final.mp4 --concise
 ```
 
 </details>

@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong>面向开发者和 AI 智能体的本地视频剪辑 CLI</strong><br>
-  时间线保存在 JSON 文件中。修改一条字幕，只需重新渲染受影响的分块。
+  用 JSON 编辑时间线，只重新渲染有改动的片段。
 </p>
 
 <p align="center">
@@ -30,8 +30,11 @@ brew install sunseol/tap/frehm
 **Ubuntu / Debian** · 支持 x86_64 或 ARM64，需要 Bash 或 Zsh，并已安装 `curl`
 
 ```sh
-(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/sunseol/frehm-cli/main/install.sh \
-  | sh -s -- --setup) && export PATH="$HOME/.local/frehm/bin:$PATH"
+(
+  set -o pipefail
+  base=https://raw.githubusercontent.com/sunseol/frehm-cli/main
+  curl -fsSL "$base/install.sh" | sh -s -- --setup
+) && export PATH="$HOME/.local/frehm/bin:$PATH"
 ```
 
 `--setup` 会安装缺少的工具，更新 shell 的 PATH。安装时可能需要 `sudo` 权限。[安装选项与卸载方法](docs/frehm_quickstart_en.md#install)
@@ -70,11 +73,14 @@ frehm start "clip.mov" --text "Seoul at dusk"
 **查询 → 编辑 → 预览 → 渲染** · 在运行示例的目录中，把下面的任务交给能执行 shell 命令的智能体。
 
 ```text
-在 demo/project.json 中，只把片尾字幕改为“See you next Friday!”。
-用 frehm query 查找第 210 帧的字幕，读取其 ID、文本和修订号 rev。
-如果恰好有一个匹配的片段，就用 frehm edit 编辑，带上 --expected-revision <rev>
-和 --response-mode delta。遇到冲突或意外改动时立即停止。
-预览第 210 帧，然后渲染到 demo/final.mp4。保留原始 MP4 文件。
+在 demo/project.json 中，只把片尾字幕改为
+“See you next Friday!”。
+用 frehm query 查找第 210 帧的字幕，
+读取 ID、文本和项目修订号 rev。
+只有匹配到一条字幕时，才运行 frehm edit，
+并指定 --expected-revision <rev> 和 --response-mode delta。
+遇到冲突或意外改动就停止。
+预览第 210 帧，渲染到 demo/final.mp4，保留原始 MP4。
 ```
 
 <details>
@@ -86,15 +92,19 @@ frehm start "clip.mov" --text "Seoul at dusk"
 frehm query demo/project.json --sections clips --track-kind subtitle \
   --frame-range 210:211 --fields id,text --compact-json
 
-frehm edit demo/project.json --expected-revision 0 --response-mode delta \
-  --commands '[{"op":"edit_subtitle","clip_id":"sub_outro","text":"See you next Friday!"}]'
+frehm edit demo/project.json --expected-revision 0 \
+  --response-mode delta \
+  --commands '[{"op":"edit_subtitle","clip_id":"sub_outro",
+                "text":"See you next Friday!"}]'
 
-frehm preview demo/project.json --frame 210 --scale 1 --output demo/check.png
+frehm preview demo/project.json --frame 210 --scale 1 \
+  --output demo/check.png
 ```
 
 ```sh
-frehm render demo/project.json --cache-dir demo/cache --chunk-frames 50 \
-  --preset veryfast --crf 18 --output demo/final.mp4 --concise
+frehm render demo/project.json --cache-dir demo/cache \
+  --chunk-frames 50 --preset veryfast --crf 18 \
+  --output demo/final.mp4 --concise
 ```
 
 </details>
